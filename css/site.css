@@ -937,7 +937,7 @@ body.qr-modal-open { overflow: hidden; }
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   margin-top: 0.35rem;
 }
 .deal-card-price {
