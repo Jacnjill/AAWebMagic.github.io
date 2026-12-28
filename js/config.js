@@ -42,6 +42,9 @@ const TNT = {
   extraDestinations: [],
   /* Production enquiry function. HubSpot only, rate limited, and origin allow-listed. */
   websiteContentEndpoint: 'https://tntsalesai.netlify.app/.netlify/functions/website-content',
+  /* Staging-first public marketing_packages feed. Override with window.TNT_DEALS_FEED_URL or ?deals_feed=. */
+  dealsFeedEnabled: true,
+  dealsFeedUrl: 'https://staging.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1',
   leadEndpoint: 'https://tntsalesai.netlify.app/.netlify/functions/website-lead',
   /* Master switch for posting the enquiry form to leadEndpoint.
      This route sets no cookie and loads no HubSpot script, so it does not wait for a marketing-cookie choice. */

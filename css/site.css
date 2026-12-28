@@ -877,3 +877,115 @@ body.qr-modal-open { overflow: hidden; }
   .pkg-track { margin: 0 calc(-1 * var(--gutter)); padding-left: var(--gutter); padding-right: var(--gutter); scroll-padding-left: var(--gutter); }
 }
 
+/* TRI-251 marketing package cards. Text stays in HTML, never burnt into the photo. */
+.cms-cards.deal-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+.deal-card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-width: 0;
+}
+.deal-card-media {
+  aspect-ratio: 4 / 5;
+  background: var(--soft);
+  overflow: hidden;
+}
+.deal-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+.deal-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1rem 1.05rem;
+  flex: 1;
+}
+.deal-card-eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+.deal-card-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.deal-card-meta {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+.deal-card-buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
+  margin-top: 0.35rem;
+}
+.deal-card-price {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.35rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.deal-card-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: #0a4543;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+}
+.deal-card-cta:hover,
+.deal-card-cta:focus-visible {
+  background: #083836;
+  color: #fff;
+}
+.deal-card-atol {
+  margin: 0.35rem 0 0;
+  color: #3e4c61;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.deal-preview-note {
+  margin: 0 0 0.8rem;
+  color: #3e4c61;
+  font-size: 0.95rem;
+}
+@media (min-width: 768px) {
+  .cms-cards.deal-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .deal-card-media { aspect-ratio: 4 / 3; }
+}
+@media (min-width: 1100px) {
+  .cms-cards.deal-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
