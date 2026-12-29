@@ -8,8 +8,12 @@
   var DEFAULT_FEED_URL = 'https://admin.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1';
   var SAMPLE_FEED_PATH = 'data/deals-sample.json';
   var WHATSAPP_NUMBER = '442045385838';
-  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var DAY_MS = 86400000;
+  var PARTY_SIZE = 2;
+  var BASIS_LABEL = 'Based on 2 adults sharing';
+  var DETAIL_PATH = '/deal.html';
+  var SORTS = ['price-asc', 'price-desc', 'date-asc'];
   var INTERNAL_FIELDS = ['cost_pp_gbp', 'margin_pp_gbp', 'margin_floor_gbp', 'source_ref'];
   var BOARD = {
     room_only: 'Room only',
@@ -23,7 +27,14 @@
     'ölüdeniz', 'ozdere', 'özdere', 'altinkum', 'marmaris', 'istanbul', 'izmir', 'fethiye', 'side', 'belek', 'kemer'];
   var SPAIN_PLACES = ['spain', 'costa del sol', 'majorca', 'mallorca', 'tenerife', 'gran canaria',
     'lanzarote', 'ibiza', 'barcelona', 'madrid', 'valencia', 'alicante'];
-  var GREECE_PLACES = ['greece', 'rhodes', 'santorini', 'crete', 'corfu', 'kos', 'zakynthos', 'athens', 'mykonos'];
+  var GREECE_PLACES = ['greece', 'rhodes', 'santorini', 'crete', 'corfu', 'kos', 'zakynthos', 'zante', 'athens', 'mykonos'];
+  var EGYPT_PLACES = ['egypt', 'hurghada', 'sharm el sheikh', 'marsa alam', 'makadi', 'el gouna', 'luxor'];
+  /* Inclusions are only shown when the feed copy states them in so many words. */
+  var INCLUSIONS = [
+    { label: 'Return flights included', pattern: /\breturn flights?\s+(?:are\s+)?included\b/i },
+    { label: 'Transfers included', pattern: /\b(?:return\s+)?(?:airport\s+)?transfers?\s+(?:are\s+)?included\b/i },
+    { label: 'Hold luggage included', pattern: /\b(?:hold|checked)\s+(?:luggage|bags?|baggage)\s+(?:is\s+|are\s+)?included\b/i }
+  ];
   var SUPPLIER_PARTS = [
     ['tu', 'i'], ['je', 't2'], ['easy', 'jet'], ['major', ' travel'], ['stu', 'ba'],
     ['tb', 'o'], ['every', 'holiday'], ['hotel', 'beds'], ['beds', 'online']
@@ -80,11 +91,105 @@
     });
   }
 
+  // "2027-01-24" -> "24 Jan 2027". Anything else is ignored.
   function formatDepartDay(value) {
     var day = str(value).slice(0, 10);
     var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-    if (!match) return '';
-    return Number(match[3]) + ' ' + MONTHS[Number(match[2]) - 1];
+    if (!match || Number(match[2]) < 1 || Number(match[2]) > 12) return '';
+    return Number(match[3]) + ' ' + MONTHS[Number(match[2]) - 1] + ' ' + match[1];
+  }
+
+  // Calendar arithmetic in UTC so the result never shifts with the visitor's time zone.
+  function addDays(isoDay, days) {
+    var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(isoDay).slice(0, 10));
+    var count = Number(days);
+    if (!match || !isFinite(count)) return '';
+    var date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) + Math.round(count) * DAY_MS);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function returnDate(departureDate, nights) {
+    var count = Number(nights);
+    if (!isFinite(count) || count <= 0) return '';
+    return addDays(departureDate, count);
+  }
+
+  // An ISO timestamp as a UK calendar day, e.g. "2026-12-29T09:23:46+00:00" -> "29 Dec 2026".
+  function formatStamp(value) {
+    var raw = str(value);
+    if (!raw) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return formatDepartDay(raw);
+    var time = Date.parse(raw);
+    if (!isFinite(time)) return '';
+    var day = new Date(time).toISOString().slice(0, 10);
+    try {
+      var parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date(time));
+      var get = function (type) {
+        for (var i = 0; i < parts.length; i++) if (parts[i].type === type) return parts[i].value;
+        return '';
+      };
+      if (get('year') && get('month') && get('day')) day = get('year') + '-' + get('month') + '-' + get('day');
+    } catch (e) {}
+    return formatDepartDay(day);
+  }
+
+  function monthKey(isoDay) {
+    var match = /^(\d{4})-(\d{2})-\d{2}$/.exec(str(isoDay).slice(0, 10));
+    return match ? match[1] + '-' + match[2] : '';
+  }
+
+  function monthLabel(key) {
+    var match = /^(\d{4})-(\d{2})$/.exec(str(key));
+    if (!match || Number(match[2]) < 1 || Number(match[2]) > 12) return '';
+    return MONTHS[Number(match[2]) - 1] + ' ' + match[1];
+  }
+
+  // Whole pounds with thousands separators; pence only when the feed has them.
+  function formatMoney(value) {
+    var amount = Number(value);
+    if (!isFinite(amount) || amount <= 0) return '';
+    var rounded = Math.round(amount * 100) / 100;
+    var whole = Math.floor(rounded);
+    var pence = Math.round((rounded - whole) * 100);
+    var text = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return '£' + text + (pence ? '.' + (pence < 10 ? '0' : '') + pence : '');
+  }
+
+  function totalFor(pricePerPerson, people) {
+    var amount = Number(pricePerPerson);
+    var count = people == null ? PARTY_SIZE : Number(people);
+    if (!isFinite(amount) || amount <= 0 || !isFinite(count) || count <= 0) return 0;
+    return Math.round(amount * count * 100) / 100;
+  }
+
+  /* Display fixes for places the feed labels loosely. Limak Limra sits in Kiriş, Kemer
+     (Kiriş Neighborhood, Sahil Street No: 11, Kemer/Antalya), not in the Dalaman area. */
+  function normaliseDestination(row) {
+    row = row || {};
+    var destination = stripBannedCopy(pick(row, 'destination', 'destinationName'));
+    var hotel = str(pick(row, 'hotel_name', 'hotelName'));
+    if (/limak\s+limra/i.test(hotel) && (!destination || /dalaman/i.test(destination))) {
+      return 'Kiriş, Kemer (Antalya Area)';
+    }
+    return destination;
+  }
+
+  function inclusionsFor(row) {
+    var text = [str(pick(row, 'customer_summary', 'customerSummary')), str(pick(row, 'customer_headline', 'customerHeadline'))].join(' ');
+    var sentences = text.split(/[.!?;]+/);
+    return INCLUSIONS.filter(function (rule) {
+      return sentences.some(function (sentence) {
+        return rule.pattern.test(sentence) && !/\bnot\s+included\b|\bexcluded\b/i.test(sentence);
+      });
+    }).map(function (rule) { return rule.label; });
+  }
+
+  function detailHref(card) {
+    if (card && card.dealRef) return DETAIL_PATH + '?ref=' + encodeURIComponent(card.dealRef);
+    if (card && card.slug) return DETAIL_PATH + '?id=' + encodeURIComponent(card.slug);
+    return '';
   }
 
   function formatPrice(value) {
@@ -158,47 +263,86 @@
   }
 
   function publicCard(row) {
-    var destination = stripBannedCopy(pick(row, 'destination', 'destinationName'));
+    var destination = normaliseDestination(row);
+    var country = stripBannedCopy(pick(row, 'country'));
     var hotel = stripBannedCopy(pick(row, 'hotel_name', 'hotelName'));
     var stars = starLabel(pick(row, 'star_rating', 'starRating'));
     var title = stars ? hotel + ' ' + stars : hotel;
-    var airport = airportLabel(pick(row, 'departure_airport', 'departureAirport'));
+    var airportName = stripBannedCopy(pick(row, 'departure_airport', 'departureAirport')).replace(/^from\s+/i, '');
+    var airport = airportLabel(airportName);
     var nights = Number(pick(row, 'nights'));
+    if (!isFinite(nights) || nights <= 0) nights = 0;
     var board = titleCaseBoard(pick(row, 'board_basis', 'boardBasis') || pick(row, 'board'));
-    var departs = formatDepartDay(pick(row, 'departure_date', 'departureDate'));
+    var departureDate = str(pick(row, 'departure_date', 'departureDate')).slice(0, 10);
+    var departs = formatDepartDay(departureDate);
+    var back = returnDate(departureDate, nights);
+    var returns = formatDepartDay(back);
     var rawPrice = Number(pick(row, 'price_pp_gbp', 'pricePpGbp'));
     var price = formatPrice(rawPrice);
     var rawPerNight = Number(pick(row, 'price_pp_per_night_gbp', 'pricePpPerNightGbp'));
-    if ((!isFinite(rawPerNight) || rawPerNight <= 0) && isFinite(rawPrice) && rawPrice > 0 && isFinite(nights) && nights > 0) {
+    if ((!isFinite(rawPerNight) || rawPerNight <= 0) && isFinite(rawPrice) && rawPrice > 0 && nights > 0) {
       rawPerNight = rawPrice / nights;
     }
     var pricePerNight = isFinite(rawPerNight) && rawPerNight > 0 ? Math.round(rawPerNight) : null;
+    var total = price ? totalFor(rawPrice) : 0;
+    var nightsLabel = nights ? nights + (nights === 1 ? ' night' : ' nights') : '';
+    var checkedAt = pick(row, 'updated_at', 'updatedAt') || pick(row, 'approved_at', 'approvedAt') || '';
+    var checked = formatStamp(checkedAt);
+    var expiresAt = pick(row, 'expires_at', 'expiresAt') || '';
+    var expires = formatStamp(expiresAt);
     var meta = [];
-    if (nights) meta.push(nights + (nights === 1 ? ' night' : ' nights'));
+    if (nightsLabel) meta.push(nightsLabel);
     if (board) meta.push(board);
     if (departs) meta.push('Departs ' + departs);
-    return {
+    var dates = '';
+    if (departs && returns) dates = departs + ' to ' + returns + (nightsLabel ? ' (' + nightsLabel + ')' : '');
+    else if (departs) dates = 'Departs ' + departs + (nightsLabel ? ' (' + nightsLabel + ')' : '');
+    var card = {
       id: str(pick(row, 'id') || pick(row, 'website_slug', 'websiteSlug')),
       slug: str(pick(row, 'website_slug', 'websiteSlug') || pick(row, 'id')),
+      country: country,
       destination: destination,
       hotel: hotel,
       title: title,
       stars: stars,
+      starRating: Number(pick(row, 'star_rating', 'starRating')) || null,
+      airport: airportName,
+      airportLabel: airport,
       eyebrow: destination && airport ? destination + ' · ' + airport : (destination || airport),
       meta: meta.join(' · '),
       nights: nights || null,
+      nightsLabel: nightsLabel,
       board: board,
       departs: departs,
-      departureDate: str(pick(row, 'departure_date', 'departureDate')).slice(0, 10),
+      departureDate: departureDate,
+      departureMonth: monthKey(departureDate),
+      returnDate: back,
+      returns: returns,
+      datesLabel: dates,
       price: price,
+      priceValue: isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 0,
       priceLabel: price ? 'From £' + price + ' pp' : '',
+      pricePpLabel: price ? formatMoney(rawPrice) + ' pp' : '',
+      partySize: PARTY_SIZE,
+      basisLabel: BASIS_LABEL,
+      total: total,
+      totalLabel: total ? formatMoney(total) + ' total for ' + PARTY_SIZE : '',
+      priceSummary: price ? formatMoney(rawPrice) + ' pp · ' + formatMoney(total) + ' total for ' + PARTY_SIZE : '',
       pricePerNight: pricePerNight,
       pricePerNightLabel: pricePerNight ? 'From £' + pricePerNight + ' pp/night' : '',
+      inclusions: inclusionsFor(row),
       heroImageUrl: heroUrl(row),
       atolSmallPrint: atolPrint(row),
       approvedAt: pick(row, 'approved_at', 'approvedAt') || '',
+      priceChecked: checked,
+      priceCheckedLabel: checked ? 'Price checked on ' + checked : '',
+      expiresAt: expiresAt,
+      expires: expires,
+      expiresLabel: expires ? 'Offer expires ' + expires : '',
       dealRef: dealRef(pick(row, 'deal_ref', 'dealRef'))
     };
+    card.detailHref = detailHref(card);
+    return card;
   }
 
   function extractRows(payload) {
@@ -229,17 +373,17 @@
     if (destinationKey === 'turkey-packages') return TURKEY_PLACES;
     if (destinationKey === 'spain-packages') return SPAIN_PLACES;
     if (destinationKey === 'greece-packages') return GREECE_PLACES;
+    if (destinationKey === 'egypt-packages') return EGYPT_PLACES;
     return null;
   }
 
   function matchesDestination(card, destinationKey) {
     if (!destinationKey) return true;
     var places = placeList(destinationKey);
+    var name = destinationKey.replace(/-packages$/, '').replace(/-/g, ' ');
+    if (card.country && card.country.toLowerCase() === name) return true;
     var hay = (card.destination + ' ' + card.hotel).toLowerCase();
-    if (!places) {
-      var name = destinationKey.replace(/-packages$/, '').replace(/-/g, ' ');
-      return hay.indexOf(name) !== -1;
-    }
+    if (!places) return hay.indexOf(name) !== -1;
     return places.some(function (place) { return hay.indexOf(place) !== -1; });
   }
 
@@ -256,6 +400,85 @@
   function dealRef(value) {
     var ref = str(value).toUpperCase();
     return /^TNT-[A-Z]{2}-[A-Z0-9]{2,12}-\d{4}(-\d{1,2})?$/.test(ref) ? ref : '';
+  }
+
+  // Finds one public deal by its reference (case-insensitive), then by website slug or id.
+  function findDeal(payload, query, now) {
+    query = query || {};
+    var ref = str(query.ref).toUpperCase();
+    var id = str(query.id || query.slug).toLowerCase();
+    if (!ref && !id) return null;
+    var cards = selectPublicCards(payload, now);
+    var match = null;
+    if (ref) {
+      match = cards.filter(function (card) { return card.dealRef && card.dealRef === ref; })[0] || null;
+      if (!match) id = id || ref.toLowerCase();
+    }
+    if (!match && id) {
+      match = cards.filter(function (card) {
+        return card.slug.toLowerCase() === id || card.id.toLowerCase() === id;
+      })[0] || null;
+    }
+    return match;
+  }
+
+  function uniqueSorted(values) {
+    var seen = {};
+    return values.filter(function (value) {
+      if (!value || seen[value]) return false;
+      seen[value] = true;
+      return true;
+    }).sort(function (a, b) { return a.localeCompare(b, 'en-GB'); });
+  }
+
+  // Filter choices built from the cards on the page, so only real options are offered.
+  function filterOptions(cards) {
+    cards = cards || [];
+    var months = uniqueSorted(cards.map(function (card) { return card.departureMonth; }));
+    return {
+      countries: uniqueSorted(cards.map(function (card) { return card.country; })),
+      airports: uniqueSorted(cards.map(function (card) { return card.airport; })),
+      months: months.map(function (key) { return { value: key, label: monthLabel(key) }; })
+    };
+  }
+
+  function dateValue(card) {
+    var time = Date.parse((card.departureDate || '') + 'T00:00:00Z');
+    return isFinite(time) ? time : Infinity;
+  }
+
+  function normaliseSort(sort) {
+    return SORTS.indexOf(sort) === -1 ? 'price-asc' : sort;
+  }
+
+  function applyFilters(cards, options) {
+    options = options || {};
+    var country = str(options.country);
+    var airport = str(options.airport);
+    var month = str(options.month);
+    var sort = normaliseSort(options.sort);
+    var list = (cards || []).filter(function (card) {
+      if (country && card.country !== country) return false;
+      if (airport && card.airport !== airport) return false;
+      if (month && card.departureMonth !== month) return false;
+      return true;
+    });
+    var byPrice = function (a, b) { return a.priceValue - b.priceValue; };
+    var byDate = function (a, b) { return dateValue(a) - dateValue(b); };
+    return list.slice().sort(function (a, b) {
+      if (sort === 'price-desc') return byPrice(b, a) || byDate(a, b);
+      if (sort === 'date-asc') return byDate(a, b) || byPrice(a, b);
+      return byPrice(a, b) || byDate(a, b);
+    });
+  }
+
+  function hasActiveFilters(options) {
+    options = options || {};
+    return Boolean(str(options.country) || str(options.airport) || str(options.month));
+  }
+
+  function resultCountLabel(shown, total) {
+    return 'Showing ' + shown + ' of ' + total + (total === 1 ? ' holiday' : ' holidays');
   }
 
   function whatsappText(card) {
@@ -325,6 +548,25 @@
     allowedFeedUrl: allowedFeedUrl,
     stripInternal: stripInternal,
     formatDepartDay: formatDepartDay,
+    formatDate: formatDepartDay,
+    formatStamp: formatStamp,
+    formatMoney: formatMoney,
+    addDays: addDays,
+    returnDate: returnDate,
+    totalFor: totalFor,
+    monthKey: monthKey,
+    monthLabel: monthLabel,
+    normaliseDestination: normaliseDestination,
+    inclusionsFor: inclusionsFor,
+    detailHref: detailHref,
+    findDeal: findDeal,
+    filterOptions: filterOptions,
+    applyFilters: applyFilters,
+    hasActiveFilters: hasActiveFilters,
+    resultCountLabel: resultCountLabel,
+    BASIS_LABEL: BASIS_LABEL,
+    PARTY_SIZE: PARTY_SIZE,
+    WHATSAPP_NUMBER: WHATSAPP_NUMBER,
     truncateWords: truncateWords,
     atolPrint: atolPrint
   };

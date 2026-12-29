@@ -47,14 +47,21 @@
       </nav>
     </div>
   </header>
-  <main id="main" class="section"><div class="wrap"><h1>Holiday packages</h1></div>
-    <section class="section" aria-labelledby="cms-title" data-cms-packages data-cms-detail>
+  <main id="main" class="section deal-page">
+    <div class="wrap">
+      <p class="deal-detail-top"><a class="deal-detail-back" href="/packages.html">Back to all holidays</a></p>
+      <h1 data-deal-title>Holiday details</h1>
+      <div class="deal-detail-wrap" data-deal-detail aria-busy="true" aria-live="polite">
+        <div class="deal-card deal-card-skeleton" aria-hidden="true"><div class="deal-card-media deal-skeleton-media"></div><div class="deal-card-body"><div class="deal-skeleton-line deal-skeleton-short"></div><div class="deal-skeleton-line deal-skeleton-title"></div><div class="deal-skeleton-line"></div><div class="deal-card-footer"><div class="deal-skeleton-line deal-skeleton-buy"></div><div class="deal-skeleton-line deal-skeleton-note"></div></div></div></div>
+        <noscript><p>Holiday details need JavaScript. <a href="/packages.html">See all holidays</a> or message us on WhatsApp on 020 4538 5838.</p></noscript>
+      </div>
+    </div>
+    <section class="section" aria-labelledby="cms-title" data-cms-packages data-cms-detail hidden>
       <div class="wrap">
         <h2 id="cms-title">Explore holidays</h2>
         <p data-cms-status hidden role="status">Tell us where you'd like to go and we'll put options together</p>
-        <div class="cards cms-cards deal-cards" data-cms-list aria-busy="true"><div class="deal-card deal-card-skeleton" aria-hidden="true"><div class="deal-card-media deal-skeleton-media"></div><div class="deal-card-body"><div class="deal-skeleton-line deal-skeleton-short"></div><div class="deal-skeleton-line deal-skeleton-title"></div><div class="deal-skeleton-line"></div><div class="deal-card-footer"><div class="deal-skeleton-line deal-skeleton-buy"></div><div class="deal-skeleton-line deal-skeleton-note"></div></div></div></div></div>
+        <div class="cards cms-cards deal-cards" data-cms-list aria-busy="true"></div>
         <p data-cms-enquiry hidden><a class="btn btn-wa" href="https://wa.me/442045385838" data-wa data-location="cms-packages">Ask us for prices on WhatsApp</a></p>
-        <noscript><style>[data-cms-list] .deal-card-skeleton { display: none; } [data-cms-list].deal-cards:has(.deal-card-skeleton) { display: none; } [data-cms-status][hidden], [data-cms-enquiry][hidden] { display: block !important; }</style></noscript>
       </div>
     </section>
   </main>
@@ -112,11 +119,11 @@
   <script src="js/logic.js"></script>
   <script src="js/consent.js"></script>
   <script src="js/vendor/qrcode.js"></script>
-  <script src="js/vendor/qrcode.js"></script>
   <script src="js/site.js"></script>
   <script src="js/forms.js"></script>
   <script src="js/matchmaker.js"></script>
   <script src="js/deals-feed.js"></script>
   <script src="js/website-packages.js"></script>
+  <script src="js/deal-detail.js"></script>
 </body>
 </html>

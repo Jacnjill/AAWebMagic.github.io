@@ -5,7 +5,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.TNTLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (registry) {
-  var CORE = ['Spain', 'Turkey', 'Greece'];
+  var CORE = ['Spain', 'Turkey', 'Greece', 'Egypt'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   function coreDestinations(extra) {
@@ -216,7 +216,7 @@
       dueLabel: dueLabel,
       months: months,
       monthly: monthly,
-      text: formatGBP(deposit) + ' deposit today, then about ' + formatGBP(monthly) + ' a month — fully paid before you travel.'
+      text: formatGBP(deposit) + ' deposit today, then about ' + formatGBP(monthly) + ' a month, fully paid before you travel.'
     };
   }
 
