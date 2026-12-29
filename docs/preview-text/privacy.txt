@@ -9,7 +9,7 @@ The short version
 - We share booking details with the holiday companies and airlines whose products we sell, so they can provide your trip.
 - We do not sell your personal data, and we do not pass it to other companies for their own marketing.
 - We only send you holiday news and offers if you've said yes. You can change your mind at any time.
-- Calls may be recorded and transcribed. If a call is recorded, we tell you at the start of the call.
+- Calls may be recorded and transcribed. If a call is recorded, we tell you at the start of the call. We keep recordings and transcripts for 12 months.
 - You pay through a secure payment link. We never take your card details by WhatsApp or phone.
 - You have rights over your information, including seeing it, correcting it and complaining to the ICO.
 
@@ -68,7 +68,7 @@ Payments. You pay through a secure payment link produced on the PTS system, and 
 
 Phone calls
 
-Calls with us may be recorded and transcribed. If a call is recorded, you're told at the start of the call. We use recordings and transcripts to handle your enquiry and to improve our service.
+Calls with us may be recorded and transcribed. If a call is recorded, you're told at the start of the call. We use recordings and transcripts to handle your enquiry and to improve our service. We keep recordings and transcripts for 12 months.
 
 4. Why we use your information (and our legal reasons)
 
@@ -125,6 +125,7 @@ Some of our providers are based in the US or process data outside the UK. Where 
 We only keep your information for as long as we need it:
 
 - Enquiries that don't lead to a booking: 12 months
+- Call recordings and their transcripts: 12 months
 - Booking and accounting records: 6 years, the usual UK standard
 - Records of your marketing choices: until you withdraw your consent, and after that we keep a note that you opted out, so that we don't contact you again
 - Messages in our WhatsApp and website chat, including those written by our AI assistant: we keep a full copy in a restricted log as evidence of what was said. Only a few authorised staff can see it. We keep it for as long as the enquiry or booking it belongs to, then delete it.
