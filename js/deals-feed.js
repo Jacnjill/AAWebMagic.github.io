@@ -339,6 +339,7 @@
       expiresAt: expiresAt,
       expires: expires,
       expiresLabel: expires ? 'Offer expires ' + expires : '',
+      shortRef: shortRef(pick(row, 'short_ref', 'shortRef')),
       dealRef: dealRef(pick(row, 'deal_ref', 'dealRef'))
     };
     card.detailHref = detailHref(card);
@@ -403,7 +404,11 @@
     });
   }
 
-  // Short public deal reference, e.g. TNT-ES-ELBA-0306. Anything else is ignored.
+  function shortRef(value) {
+    return typeof value === 'string' && /^[A-Z]{3}-[0-9A-HJKMNP-TV-Z]{4}$/.test(value) ? value : '';
+  }
+
+  // Legacy public deal reference, e.g. TNT-ES-ELBA-0306.
   function dealRef(value) {
     var ref = str(value).toUpperCase();
     return /^TNT-[A-Z]{2}-[A-Z0-9]{2,12}-\d{4}(-\d{1,2})?$/.test(ref) ? ref : '';
@@ -418,7 +423,11 @@
     var cards = selectPublicCards(payload, now);
     var match = null;
     if (ref) {
-      match = cards.filter(function (card) { return card.dealRef && card.dealRef === ref; })[0] || null;
+      var code = ref.replace(/[\s_-]+/g, '-');
+      var shortCode = shortRef(code.replace(/-[WFCA]$/, ''));
+      match = cards.filter(function (card) {
+        return card.dealRef === code || (shortCode && card.shortRef === shortCode);
+      })[0] || null;
       if (!match) id = id || ref.toLowerCase();
     }
     if (!match && id) {
@@ -497,6 +506,7 @@
       card.price ? 'from £' + card.price + ' pp' : ''
     ].filter(Boolean);
     var text = stripBannedCopy("Hi Trip N Travel, I would like to enquire about " + bits.join(', ') + '.');
+    if (shortRef(card.shortRef)) return text + ' (ref ' + card.shortRef + '-W)';
     return card.dealRef ? text + ' Ref: ' + card.dealRef : text;
   }
 
