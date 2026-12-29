@@ -989,3 +989,27 @@ body.qr-modal-open { overflow: hidden; }
   .cms-cards.deal-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+
+.deal-card-media { position: relative; }
+.deal-card-badge {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.deal-card-badge-inline {
+  display: inline-block;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin: 0 0 6px;
+}

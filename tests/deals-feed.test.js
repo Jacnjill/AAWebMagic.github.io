@@ -83,7 +83,7 @@ const mixed = {
       expires_at: '2027-12-31T00:00:00.000Z',
       price_pp_gbp: 640,
       approved_at: '2026-12-19T00:00:00.000Z',
-      hero_image_url: 'https://cdn.example.com/hero.jpg',
+      hero_image_url: 'https://drmjfceedzkacllewdqt.supabase.co/storage/v1/object/public/marketing-packages/live-hotel/hero.jpg',
       carousel_asset_urls: ['https://cdn.example.com/carousel-slide.jpg'],
       cost_pp_gbp: 400,
       margin_pp_gbp: 240,
@@ -95,7 +95,9 @@ const mixed = {
 const live = feed.selectPublicCards(mixed, now);
 assert.strictEqual(live.length, 1);
 assert.strictEqual(live[0].hotel, 'Live Hotel');
-assert.strictEqual(live[0].heroImageUrl, 'https://cdn.example.com/hero.jpg');
+assert.strictEqual(live[0].heroImageUrl, 'https://drmjfceedzkacllewdqt.supabase.co/storage/v1/object/public/marketing-packages/live-hotel/hero.jpg');
+assert.strictEqual(live[0].pricePerNightLabel, 'From £91 pp/night');
+assert.strictEqual(feed.DEFAULT_FEED_URL, 'https://admin.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1');
 assert.ok(!('cost_pp_gbp' in live[0]));
 assert.ok(!JSON.stringify(live[0]).includes('secret'));
 assert.ok(!JSON.stringify(live[0]).includes('carousel-slide'));
@@ -179,5 +181,19 @@ for (const name of ['index.html', 'packages.html', 'turkey-holidays.html', 'topD
   assert.ok(html.includes('js/deals-feed.js'), name + ' loads the deals feed adapter');
   assert.ok(!/\bATOL\b/.test(html.replace(/atol\.html/g, '')), name + ' keeps ATOL copy out of static HTML');
 }
+
+const hotlinked = feed.selectPublicCards([{
+  status: 'approved',
+  publish_website: true,
+  photos_approved: true,
+  destination: 'Antalya',
+  hotel_name: 'Hotlink Hotel',
+  nights: 7,
+  price_pp_gbp: 500,
+  expires_at: '2027-12-31T00:00:00.000Z',
+  hero_image_url: 'https://travelisto.com/wp-content/uploads/hotel.jpg'
+}], now);
+assert.strictEqual(hotlinked[0].heroImageUrl, '');
+assert.strictEqual(hotlinked[0].pricePerNightLabel, 'From £71 pp/night');
 
 console.log('deals feed tests passed');

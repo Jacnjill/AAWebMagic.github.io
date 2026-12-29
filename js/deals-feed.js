@@ -5,7 +5,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.TNTDealsFeed = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  var DEFAULT_FEED_URL = 'https://staging.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1';
+  var DEFAULT_FEED_URL = 'https://admin.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1';
   var SAMPLE_FEED_PATH = 'data/deals-sample.json';
   var WHATSAPP_NUMBER = '442045385838';
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
@@ -127,7 +127,8 @@
     var url = str(pick(row, 'hero_image_url', 'heroImageUrl'));
     if (!url) return '';
     if (/carousel/i.test(url)) return '';
-    if (/^(https?:)?\/\//i.test(url) || url.charAt(0) === '/' || /^images\//.test(url) || /^data\//.test(url)) return url;
+    if (url.charAt(0) === '/' || /^images\//.test(url) || /^data\//.test(url)) return url;
+    if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/marketing-packages\/.+/i.test(url)) return url;
     return '';
   }
 
@@ -165,7 +166,13 @@
     var nights = Number(pick(row, 'nights'));
     var board = titleCaseBoard(pick(row, 'board_basis', 'boardBasis') || pick(row, 'board'));
     var departs = formatDepartDay(pick(row, 'departure_date', 'departureDate'));
-    var price = formatPrice(pick(row, 'price_pp_gbp', 'pricePpGbp'));
+    var rawPrice = Number(pick(row, 'price_pp_gbp', 'pricePpGbp'));
+    var price = formatPrice(rawPrice);
+    var rawPerNight = Number(pick(row, 'price_pp_per_night_gbp', 'pricePpPerNightGbp'));
+    if ((!isFinite(rawPerNight) || rawPerNight <= 0) && isFinite(rawPrice) && rawPrice > 0 && isFinite(nights) && nights > 0) {
+      rawPerNight = rawPrice / nights;
+    }
+    var pricePerNight = isFinite(rawPerNight) && rawPerNight > 0 ? Math.round(rawPerNight) : null;
     var meta = [];
     if (nights) meta.push(nights + (nights === 1 ? ' night' : ' nights'));
     if (board) meta.push(board);
@@ -184,6 +191,8 @@
       departureDate: str(pick(row, 'departure_date', 'departureDate')).slice(0, 10),
       price: price,
       priceLabel: price ? 'From £' + price + ' pp' : '',
+      pricePerNight: pricePerNight,
+      pricePerNightLabel: pricePerNight ? 'From £' + pricePerNight + ' pp/night' : '',
       heroImageUrl: heroUrl(row),
       atolSmallPrint: atolPrint(row),
       approvedAt: pick(row, 'approved_at', 'approvedAt') || ''

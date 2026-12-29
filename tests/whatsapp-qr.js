@@ -35,7 +35,7 @@ async function ctx(browser, desktop, packages = []) {
       packages
     } });
   });
-  await context.route('https://staging.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1', (route) => {
+  await context.route('https://admin.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1', (route) => {
     assert.equal(route.request().method(), 'GET');
     assert.ok(!route.request().headers().cookie);
     return route.fulfill({ json: { enabled: true, packages: [] } });
@@ -44,7 +44,7 @@ async function ctx(browser, desktop, packages = []) {
     const url = r.url();
     if (!url.startsWith(base) && !url.startsWith('data:')
       && url !== 'https://tntsalesai.netlify.app/.netlify/functions/website-content'
-      && url !== 'https://staging.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1') external.push(url);
+      && url !== 'https://admin.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1') external.push(url);
   });
   await context.addInitScript(() => {
     localStorage.setItem('tnt-consent', JSON.stringify({ analytics: false, marketing: false }));
