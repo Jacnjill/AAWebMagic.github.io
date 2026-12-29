@@ -72,6 +72,8 @@ function foreign(urls) {
   return urls.filter((url) => {
     // Public package data is fetched with credentials omitted before a choice.
     if (url === 'https://tntsalesai.netlify.app/.netlify/functions/website-content') return false;
+    if (url === 'https://admin.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1') return false;
+    if (url.startsWith('https://drmjfceedzkacllewdqt.supabase.co/storage/v1/object/public/marketing-packages/')) return false;
     try { return new URL(url).hostname !== '127.0.0.1'; } catch (e) { return true; }
   });
 }
