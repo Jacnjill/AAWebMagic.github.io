@@ -1013,3 +1013,76 @@ body.qr-modal-open { overflow: hidden; }
   border-radius: 999px;
   margin: 0 0 6px;
 }
+
+/* Deal card alignment and loading outlines. */
+.cms-cards.deal-cards { align-items: stretch; }
+.deal-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+.deal-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.deal-card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.deal-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: auto;
+}
+.deal-card-skeleton {
+  background: #f3f4f6;
+  border-color: #d1d5db;
+}
+.deal-card-skeleton .deal-skeleton-media {
+  aspect-ratio: 4 / 3;
+  background: #e2e5e9;
+}
+.deal-skeleton-line {
+  height: 1rem;
+  width: 80%;
+  border-radius: 4px;
+  background: #e2e5e9;
+}
+.deal-skeleton-short { width: 45%; height: 0.82rem; }
+.deal-skeleton-title { width: 90%; height: 2.7rem; }
+.deal-skeleton-buy { width: 100%; height: 44px; margin-top: 0.35rem; }
+.deal-skeleton-note { width: 100%; height: 2.17rem; margin-top: 0.35rem; }
+@media (prefers-reduced-motion: reduce) {
+  .deal-card-skeleton,
+  .deal-card-skeleton * {
+    animation: none;
+    transition: none;
+  }
+}
+
+.deal-card-title { display: block; -webkit-line-clamp: unset; line-clamp: unset; }
+.deal-card-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.deal-card-stars {
+  display: block;
+  margin-top: 0.15rem;
+  font-family: var(--sans, sans-serif);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.deal-skeleton-title { height: 5.6rem; }

@@ -161,7 +161,7 @@
     var destination = stripBannedCopy(pick(row, 'destination', 'destinationName'));
     var hotel = stripBannedCopy(pick(row, 'hotel_name', 'hotelName'));
     var stars = starLabel(pick(row, 'star_rating', 'starRating'));
-    var title = truncateWords(hotel + (stars ? ' ' + stars : ''), 6);
+    var title = stars ? hotel + ' ' + stars : hotel;
     var airport = airportLabel(pick(row, 'departure_airport', 'departureAirport'));
     var nights = Number(pick(row, 'nights'));
     var board = titleCaseBoard(pick(row, 'board_basis', 'boardBasis') || pick(row, 'board'));
@@ -183,6 +183,7 @@
       destination: destination,
       hotel: hotel,
       title: title,
+      stars: stars,
       eyebrow: destination && airport ? destination + ' · ' + airport : (destination || airport),
       meta: meta.join(' · '),
       nights: nights || null,
