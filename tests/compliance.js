@@ -69,7 +69,7 @@ for (const file of html) {
 }
 
 const config = textOf(path.join(root, 'js/config.js'));
-assert.ok(config.includes('showPtsLine: false'));
+assert.ok(config.includes('showPtsLine: true'));
 assert.ok(config.includes('hubspotEnabled: true'));
 assert.ok(config.includes("privacyUrl: '/privacy.html'"), 'the enquiry privacy link is root-relative so it works on nested 404 paths');
 assert.ok(config.includes('legalPagesFinal: true'));
@@ -103,7 +103,7 @@ assert.ok(inquiry.includes('rel="canonical" href="https://tripntravel.co.uk/enqu
 
 for (const name of ['privacy.html', 'cookies.html', 'terms.html', 'complaints.html']) {
   const text = textOf(path.join(root, name));
-  assert.ok(!text.includes('DRAFT — requires review before publishing'), name + ' still shows the draft banner');
+  assert.ok(!text.includes('DRAFT \u2014 requires review before publishing'), name + ' still shows the draft banner');
   const titles = [
     ...text.matchAll(/<title>([^<]*)<\/title>/g),
     ...text.matchAll(/<meta property="og:title" content="([^"]*)"/g),
@@ -161,9 +161,9 @@ assert.ok(!fs.existsSync(path.join(root, 'protection.html')), 'protection.html m
 
 assert.ok(config.includes('showPlaceholderBlocks: false'));
 assert.ok(config.includes('showFounderBio: false'));
-assert.ok(config.includes('showAiDisclosure: false'));
-assert.ok(config.includes("You'll chat with our AI travel assistant first"));
-assert.ok(config.includes('showContactHours: false'));
+assert.ok(config.includes('showAiDisclosure: true'));
+assert.ok(config.includes("Sophie is our AI travel assistant on WhatsApp"));
+assert.ok(config.includes('showContactHours: true'));
 assert.ok(textOf(path.join(root, 'topDeals.html')).includes('data-cms-packages'));
 const siteJs = textOf(path.join(root, 'js/site.js'));
 assert.ok(textOf(path.join(root, 'netlify.toml')).includes('from = "/topdeals"'));
@@ -198,7 +198,7 @@ const packageScript = textOf(path.join(root, 'js/website-packages.js'));
 assert.ok(!packageScript.includes('innerHTML'), 'CMS content must render as text');
 const dealsFeedScript = textOf(path.join(root, 'js/deals-feed.js'));
 assert.ok(!dealsFeedScript.includes('innerHTML'), 'deals feed content must render as text');
-assert.ok(packageScript.includes('loadCmsPackages'), 'marketing feed falls back to the existing package cards');
+assert.ok(packageScript.includes('loadCmsPackages'), 'legacy package lookup remains available for old detail links');
 assert.ok(textOf(path.join(root, 'js/config.js')).includes("dealsFeedUrl: 'https://admin.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1'"));
 assert.ok(!indexHtml.includes('how Raja started the agency'), 'the Raja placeholder paragraph must be gone');
 assert.ok(!fs.existsSync(path.join(root, 'js/calculator.js')), 'calculator.js should be removed');
@@ -278,13 +278,12 @@ for (const name of ['enquiry.html', 'contact.html']) {
   assert.ok(!/enquiryConsent"[^>]*checked/.test(text), `${name} consent must start unticked`);
 }
 const enquiryHtml = textOf(path.join(root, 'enquiry.html'));
-assert.ok(enquiryHtml.includes('name="firstname"'), 'enquiry form needs a first name');
-assert.ok(enquiryHtml.includes('name="lastname"'), 'enquiry form needs a last name');
+assert.ok(enquiryHtml.includes('name="fullName" required'), 'enquiry form needs a full name');
 assert.ok(enquiryHtml.includes('name="tnt_marketing_consent"'), 'enquiry form needs the marketing consent field');
 assert.ok(!/tnt_marketing_consent"[^>]*checked/.test(enquiryHtml), 'marketing consent must start unticked');
 assert.ok(enquiryHtml.includes('I can unsubscribe at any time by replying STOP or by telling you.'), 'WhatsApp offers need the STOP wording');
 assert.ok(enquiryHtml.includes('Find out more in our <a href="privacy.html">Privacy Notice</a>.'), 'enquiry form privacy line must link to the notice');
-assert.ok(enquiryHtml.includes("We'll reply by WhatsApp, phone or email, usually within office hours (9am to 8pm). Nothing is booked yet."), 'enquiry form should say how we reply');
+assert.ok(enquiryHtml.includes("We'll reply by WhatsApp, phone or email. Nothing is booked yet."), 'enquiry form should say how we reply');
 assert.ok(!enquiryHtml.includes('js-eu1.hsforms.net'), 'enquiry page must not embed the HubSpot script');
 assert.ok(!enquiryHtml.includes('hs-form-frame'), 'enquiry page must not embed a HubSpot frame');
 for (const file of html) {
@@ -350,11 +349,10 @@ const sitemap = textOf(path.join(root, 'sitemap.xml'));
 assert.ok(!sitemap.includes('protection.html'), 'sitemap must not list protection.html');
 assert.ok(!textOf(path.join(root, 'netlify.toml')).includes('protection.html'), 'redirects must not publish protection.html');
 
-const legalLine = 'Trip N Travel is a name used by TRIPNTRAVEL PRIVATE LTD, registered in England and Wales, company no. 16525641, registered office 36 Scotts Road, Bromley BR1 3QD. Email: info@tripntravel.co.uk.';
-const officeAddress = '36 Scotts Road, Bromley BR1 3QD';
+const legalLine = 'Trip N Travel is a name used by TRIPNTRAVEL PRIVATE LTD, registered in England and Wales. Company no. 16525641. Registered office: 36 Scotts Road, Bromley, Kent, England, BR1 3QD. Email: info@tripntravel.co.uk.';
+const officeAddress = '36 Scotts Road, Bromley, Kent, England, BR1 3QD';
 assert.ok(config.includes(`legalFooterLine: '${legalLine}'`), 'config must keep the exact company line');
 assert.ok(config.includes(`registeredOffice: '${officeAddress}'`), 'registered office must use the same address form as the footer');
-assert.ok(!config.includes('Kent'), 'config must not say Kent in the office address');
 assert.ok(siteJs.includes('legalFooterLine'), 'footer company line must be filled from config');
 assert.ok(siteJs.includes("el.innerHTML = legalHtml"), 'the company line must be written into the page');
 assert.ok(!siteJs.includes('Kent'), 'site.js must not rewrite the company line with Kent');
@@ -373,9 +371,8 @@ renderedCompany = renderedCompany.split(safeEmail).join('<span class="nowrap"><a
 assert.strictEqual(renderedCompany.replace(/<[^>]+>/g, ''), legalLine, 'the mailto markup must keep the company line visible text');
 assert.ok(renderedCompany.includes('href="mailto:info@tripntravel.co.uk"'), 'the company line email href must be mailto:info@tripntravel.co.uk');
 assert.strictEqual((renderedCompany.match(/href="mailto:info@tripntravel.co.uk"/g) || []).length, 1, 'the company line has one email link');
-for (const file of files) {
-  if (/\.(woff2|jpg|png|webp|avif)$/.test(file)) continue;
-  assert.ok(!textOf(file).includes('Kent'), path.relative(root, file) + ' still says Kent');
+for (const file of html) {
+  if (textOf(file).includes('<footer')) assert.ok(textOf(file).includes(legalLine), file);
 }
 const consentJs = textOf(path.join(root, 'js/consent.js'));
 const actionRow = consentJs.slice(consentJs.indexOf('<div class="cookie-actions">'), consentJs.indexOf('cookie-settings'));
@@ -402,7 +399,7 @@ const bioTag = aboutHtml.slice(Math.max(0, bioStart - 80), bioStart + 40);
 assert.ok(/data-founder-bio[^>]*hidden/.test(bioTag) || /hidden[^>]*data-founder-bio/.test(bioTag), 'founder bio slot must be hidden in the markup');
 assert.ok(aboutHtml.includes('{{PLACEHOLDER: founder bio, wording approved by Raja}}'), 'founder bio slot must wait for Raja');
 assert.ok(aboutHtml.includes('{{PLACEHOLDER: founder location, wording approved by Raja}}'), 'founder location slot must wait for Raja');
-assert.ok(aboutHtml.includes('id="meet-raja"'), 'Meet Raja stays so the script can remove it when there is no founder photo');
+assert.ok(aboutHtml.includes('data-founder-photo-slot hidden'), 'photo slot starts hidden');
 assert.ok(!aboutHtml.includes('{{PLACEHOLDER: how the agency started}}'), 'the hidden agency-start placeholder is gone from about');
 assert.ok(!aboutHtml.includes('{{PLACEHOLDER: confirm team}}'), 'the hidden team placeholder is gone from about');
 assert.ok(!aboutHtml.includes('{{PLACEHOLDER: how Raja started the agency}}'), 'the hidden Meet Raja note is gone from about');
@@ -421,7 +418,9 @@ for (const file of files) {
   if (/\.(woff2|jpg|png|webp|avif)$/.test(file)) continue;
   const shipped = textOf(file);
   const rel = path.relative(root, file);
-  assert.ok(!shipped.includes(staffPlace), `${rel} names a staff place`);
+  const outsideAirports = rel === 'enquiry.html' ? shipped.replace('<option>Bristol</option>', '')
+    : rel === 'js/matchmaker.js' ? shipped.replace(/var AIRPORTS = \[[^\]]+\]/, '') : shipped;
+  assert.ok(!outsideAirports.includes(staffPlace), `${rel} names a staff place`);
   assert.ok(!shipped.includes(staffPlace2), `${rel} names a second staff place`);
 }
 assert.ok(!/\b(years?|experience|expert|award)\b/i.test(aboutVisible), 'about page must not show an experience claim while the bio flag is off');

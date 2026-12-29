@@ -51,11 +51,12 @@
     });
   }
 
-  var COUNTRIES = { ES: 'Spain', TR: 'Turkey', GR: 'Greece' };
+  var COUNTRIES = { ES: 'Spain', TR: 'Turkey', GR: 'Greece', EG: 'Egypt' };
   var CITIES = {
     TR: ['antalya', 'bodrum', 'istanbul', 'dalaman', 'marmaris', 'izmir', 'side', 'belek', 'alanya', 'kusadasi', 'kalkan', 'fethiye', 'cappadocia', 'ankara'],
     GR: ['crete', 'rhodes', 'corfu', 'zakynthos', 'zante', 'santorini', 'athens', 'kos', 'halkidiki', 'mykonos', 'kefalonia', 'skiathos', 'thessaloniki'],
-    ES: ['majorca', 'mallorca', 'ibiza', 'tenerife', 'barcelona', 'alicante', 'malaga', 'benidorm', 'lanzarote', 'fuerteventura', 'gran canaria', 'madrid', 'valencia', 'seville', 'sevilla']
+    ES: ['majorca', 'mallorca', 'ibiza', 'tenerife', 'barcelona', 'alicante', 'malaga', 'benidorm', 'lanzarote', 'fuerteventura', 'gran canaria', 'madrid', 'valencia', 'seville', 'sevilla'],
+    EG: ['hurghada', 'sharm el sheikh', 'marsa alam', 'el gouna', 'makadi', 'luxor', 'cairo']
   };
 
   function resolvePlace(text) {
@@ -76,6 +77,7 @@
       if (/\bspain\b/.test(lower)) code = 'ES';
       else if (/\bturkey\b/.test(lower) || /\btürkiye\b/.test(lower) || /\bturkiye\b/.test(lower)) code = 'TR';
       else if (/\bgreece\b/.test(lower)) code = 'GR';
+      else if (/\begypt\b/.test(lower)) code = 'EG';
     }
     if (!code) return null;
     return { code: code, city: city, countryName: COUNTRIES[code], query: city || COUNTRIES[code] };
@@ -107,8 +109,8 @@
       }
       var place = resolvePlace(destination);
       if (!place) {
-        if (weather) weather.textContent = 'We can only show a forecast for a place in Spain, Turkey or Greece.';
-        if (prayer && prayerOn) prayer.textContent = 'Prayer times need a city in Spain, Turkey or Greece.';
+        if (weather) weather.textContent = 'We can only show a forecast for a place in Spain, Turkey, Greece or Egypt.';
+        if (prayer && prayerOn) prayer.textContent = 'Prayer times need a city in Spain, Turkey, Greece or Egypt.';
         return;
       }
       if (weather) weather.textContent = 'Loading the forecast…';
@@ -118,7 +120,7 @@
         .then(function (r) { return r.json(); })
         .then(function (geo) {
           var hit = geo.results && geo.results[0];
-          if (!hit || ['ES', 'TR', 'GR'].indexOf(hit.country_code) === -1) throw new Error('unreliable');
+          if (!hit || ['ES', 'TR', 'GR', 'EG'].indexOf(hit.country_code) === -1) throw new Error('unreliable');
           return fetch('https://api.open-meteo.com/v1/forecast?latitude=' + hit.latitude + '&longitude=' + hit.longitude + '&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5')
             .then(function (r) { return r.json(); })
             .then(function (cast) { return { hit: hit, cast: cast }; });
@@ -129,7 +131,7 @@
         });
       if (prayer && prayerOn) {
         if (!place.city) {
-          prayer.textContent = 'Prayer times need a city in Spain, Turkey or Greece. A country name alone is not specific enough.';
+          prayer.textContent = 'Prayer times need a city in Spain, Turkey, Greece or Egypt. A country name alone is not specific enough.';
         } else {
           prayer.textContent = 'Loading prayer times…';
           fetch('https://api.aladhan.com/v1/timingsByCity?city=' + encodeURIComponent(place.city) + '&country=' + encodeURIComponent(place.countryName))

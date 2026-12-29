@@ -6,17 +6,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Enquiry | Trip N Travel</title>
-  <meta name="description" content="Send a holiday enquiry to Trip N Travel. Spain, Turkey and Greece can be quoted. Other requests go to a travel adviser.">
+  <meta name="description" content="Request a callback from Trip N Travel about a holiday or flights.">
   <link rel="canonical" href="https://tripntravel.co.uk/enquiry.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
   <meta property="og:site_name" content="Trip N Travel">
   <meta property="og:title" content="Enquiry | Trip N Travel">
-  <meta property="og:description" content="Send a holiday enquiry to Trip N Travel. Spain, Turkey and Greece can be quoted. Other requests go to a travel adviser.">
+  <meta property="og:description" content="Request a callback from Trip N Travel about a holiday or flights.">
   <meta property="og:url" content="https://tripntravel.co.uk/enquiry.html">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Enquiry | Trip N Travel">
-  <meta name="twitter:description" content="Send a holiday enquiry to Trip N Travel. Spain, Turkey and Greece can be quoted. Other requests go to a travel adviser.">
+  <meta name="twitter:description" content="Request a callback from Trip N Travel about a holiday or flights.">
   <meta name="theme-color" content="#0E5A57">
   <link rel="icon" href="images/opt/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" href="images/opt/apple-touch.png">
@@ -57,51 +57,100 @@
     
     <section class="hero"><div class="wrap">
       <h1>Enquiry</h1>
-      <p class="lede">Spain, Turkey and Greece can be quoted from this form. Any other destination, or flights only, is passed to a travel adviser.</p>
+      <p class="lede">Request a callback about a holiday or flights. You can share your plans with Sophie on WhatsApp after you submit the form.</p>
     </div></section>
     <section class="section"><div class="wrap">
       <form class="form-card" data-form="enquiry" data-location="enquiry-form">
-        <label for="en-first">First name</label>
-        <input id="en-first" name="firstname" required autocomplete="given-name">
-        <label for="en-last">Last name</label>
-        <input id="en-last" name="lastname" required autocomplete="family-name">
-        <label for="en-email">Email</label>
-        <input id="en-email" name="email" type="email" autocomplete="email">
-        <label for="en-phone">Phone number</label>
-        <input id="en-phone" name="phone" required autocomplete="tel">
-        <label for="enquiry-destination">Destination</label>
-        <select id="enquiry-destination" name="destination" required>
-          <option value="">Choose one</option>
-          <option value="Spain">Spain</option>
-          <option value="Turkey">Turkey</option>
-          <option value="Greece">Greece</option>
-          <option value="Not sure">Not sure</option>
-          <option value="Other">Other</option>
-        </select>
-        <label for="en-other">If you chose Other, tell us where</label>
-        <input id="en-other" name="destinationOther">
-        <label for="en-when">When</label>
-        <input id="en-when" name="when" placeholder="Month, or flexible">
-        <label for="en-message">Message</label>
-        <textarea id="en-message" name="message"></textarea>
-        <label class="choice"><input type="checkbox" name="flightOnly"> I only need flights</label>
+        <p>Prefer to chat? <a href="https://wa.me/442045385838" data-wa data-location="enquiry-alternative">Message Sophie on WhatsApp</a></p>
+        <p data-hours hidden></p>
+        <fieldset>
+          <legend>1. Holiday details</legend>
+          <div class="enquiry-grid">
+            <label>Destination country
+              <select id="enquiry-destination" name="destination" required>
+                <option value="">Choose a country</option>
+                <option>Spain</option><option>Turkey</option><option>Greece</option><option>Egypt</option><option>Other</option>
+              </select>
+            </label>
+            <label hidden>Other destination <input name="destinationOther" pattern=".*\S.*" maxlength="100"></label>
+            <label>Departure airport
+              <select name="airport" required>
+                <option value="">Choose an airport</option>
+                <option>Birmingham</option><option>Manchester</option><option>London Heathrow</option>
+                <option>London Gatwick</option><option>London Stansted</option><option>London Luton</option>
+                <option>Bristol</option><option>East Midlands</option><option>Leeds Bradford</option>
+                <option>Newcastle</option><option>Edinburgh</option><option>Glasgow</option>
+                <option>Belfast</option><option>Cardiff</option><option>Other</option>
+              </select>
+            </label>
+            <label hidden>Other airport <input name="airportOther" pattern=".*\S.*" maxlength="100"></label>
+            <label>Preferred departure date <input name="when" type="date" required></label>
+            <label class="choice"><input type="checkbox" name="flexible"> My dates are flexible</label>
+            <label>Adults <input name="adults" type="number" min="1" value="2" required></label>
+            <label>Children <input name="children" type="number" min="0" value="0" required></label>
+            <label hidden>Child ages at departure <input name="ages" placeholder="For example, 4, 10" maxlength="100"></label>
+            <label>Budget
+              <select name="basis"><option>Per person</option><option>Total for whole party</option></select>
+            </label>
+            <label>Amount (£) <input name="amount" type="number" min="1" inputmode="numeric" required></label>
+            <label>Board basis
+              <select name="board">
+                <option>Any</option><option>All Inclusive</option><option>Half Board</option>
+                <option>Bed &amp; Breakfast</option><option>Room Only</option><option>Self Catering</option>
+              </select>
+            </label>
+            <label class="choice"><input type="checkbox" name="flightOnly"> I only need flights</label>
+          </div>
+          <label>Notes (optional) <textarea name="message" maxlength="1300" placeholder="For example, how many nights would you like to stay?"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>2. Contact details</legend>
+          <label>Full name (required) <input id="en-name" name="fullName" required pattern=".*\S.*" autocomplete="name"></label>
+          <label>UK mobile number (required)
+            <input id="en-phone" name="phone" type="tel" required autocomplete="tel" pattern="(?:0|\+44)\s*7(?:[\s\-]*[0-9]){9}" title="Enter a UK mobile number starting with 07 or +44 7">
+          </label>
+          <label>Email address (optional) <input id="en-email" name="email" type="email" autocomplete="email"></label>
+        </fieldset>
         <div class="choice">
           <input id="en-consent" name="enquiryConsent" type="checkbox" required>
           <label for="en-consent">I agree to Trip N Travel contacting me about this enquiry (see <a href="privacy.html">Privacy Policy</a>)</label>
         </div>
-        <label class="choice"><input id="en-marketing" name="tnt_marketing_consent" type="checkbox" value="whatsapp"> Yes, I'd like to receive holiday news from Trip N Travel by WhatsApp. I can unsubscribe at any time by replying STOP or by telling you.</label>
-        <p><a href="privacy.html">Read the privacy policy</a></p>
-        <p>We'll reply by WhatsApp, phone or email, usually within office hours (9am to 8pm). Nothing is booked yet.</p>
+        <label class="choice"><input id="en-marketing" name="tnt_marketing_consent" type="checkbox" value="whatsapp"> (Optional) Yes, I'd like to receive holiday news from Trip N Travel by WhatsApp. I can unsubscribe at any time by replying STOP or by telling you.</label>
+        <p>We'll reply by WhatsApp, phone or email. Nothing is booked yet.</p>
         <p class="ai-note" data-ai-note hidden></p>
         <p data-privacy-notice>Trip N Travel (TRIPNTRAVEL PRIVATE LTD) will use your details to reply to your enquiry and send you quotes by WhatsApp, phone or email. Find out more in our <a href="privacy.html">Privacy Notice</a>.</p>
         <div class="honeypot" aria-hidden="true">
           <input name="company_website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         </div>
-        <button class="btn btn-accent" type="submit">Send the enquiry</button>
+        <p>We save your contact details and destination for a callback. Egypt and other destinations outside Spain, Turkey and Greece are saved as “Other”. The form does not save your holiday details or reference.</p>
+        <button class="btn btn-accent" type="submit">Request a callback</button>
         <p data-status role="status"></p>
       </form>
+      <div class="form-card" data-confirmation role="status" tabindex="-1" hidden>
+        <h2>Your callback request has been sent</h2>
+        <p>We’ve saved your contact details so we can call you back. Your destination is recorded as <strong data-saved-destination></strong>. The form hasn’t saved your holiday details or reference. To share both with Sophie, open WhatsApp below and press send.</p>
+        <p>Your reference is <strong data-reference></strong>.</p>
+        <h3>Your holiday request</h3>
+        <p data-summary></p>
+        <h3>What happens next</h3>
+        <p>We’ll contact you by WhatsApp, phone or email to discuss your options. Nothing is booked yet.</p>
+        <p data-hours hidden></p>
+        <a class="btn btn-wa" data-reference-link target="_blank" rel="noopener">Share holiday details on WhatsApp</a>
+      </div>
     </div></section>
 
+    <section class="section section-soft">
+      <div class="wrap">
+        <h2>Booking questions</h2>
+        <div class="faq-list" data-faq>
+          <article class="faq-item"><h3>Are the prices on the website final?</h3><p>Deals show verified indicative prices based on 2 adults sharing. We check live availability again and confirm the final price in writing before you agree to book.</p></article>
+          <article class="faq-item"><h3>Who replies on WhatsApp?</h3><p>Sophie, our AI assistant, replies first to gather your details and check availability. A human travel adviser prepares your quote and handles your booking.</p></article>
+          <article class="faq-item"><h3>Who do I book with and how do I pay?</h3><p>Trip N Travel acts as an agent for the tour operator named on your quote. Your contract is with that operator. Pay using the secure payment link we send you. Never send card details over WhatsApp.</p></article>
+          <article class="faq-item"><h3>How is my flight-inclusive package protected?</h3><p data-package-protection>The tour operator named on your quote provides financial protection for your flight-inclusive package. You receive a protection certificate once you book.</p></article>
+          <article class="faq-item"><h3>How do you use my personal details?</h3><p>We use your details to prepare quotes and reply to enquiries. You can ask us to delete your data or complain to the Information Commissioner's Office (ICO). Our <a href="/privacy.html">Privacy Notice</a> explains your rights.</p></article>
+        </div>
+      </div>
+    </section>
   </main>
   <footer class="site-footer">
     <div class="wrap footer-grid">
@@ -110,11 +159,10 @@
         <source srcset="images/opt/logo-160.webp" type="image/webp">
         <img src="images/opt/logo-160.jpg" alt="" width="48" height="48">
       </picture> <span>Trip N Travel</span></a>
-        <p data-company>Trip N Travel is a name used by TRIPNTRAVEL PRIVATE LTD, registered in England and Wales, company no. 16525641, registered office 36 Scotts Road, Bromley BR1 3QD. Email: info@tripntravel.co.uk.</p>
-        <p data-flag-trust hidden></p>
+        <p data-company>Trip N Travel is a name used by TRIPNTRAVEL PRIVATE LTD, registered in England and Wales. Company no. 16525641. Registered office: 36 Scotts Road, Bromley, Kent, England, BR1 3QD. Email: info@tripntravel.co.uk.</p>
         <p><a href="https://wa.me/442045385838" data-wa data-wa-full data-location="footer">WhatsApp: 020 4538 5838</a></p>
         <p><a data-call data-call-full data-location="footer">Call us</a></p>
-        <p><a href="tel:+447752340248">Other phone: 07752 340248</a></p>
+        <p>Other phone: 07752 340248</p>
         <p data-hours hidden></p>
       </div>
       <nav aria-label="Explore">
@@ -122,6 +170,7 @@
           <li><a href="index.html">Home</a></li>
           <li><a href="packages.html">Holidays</a></li>
           <li><a href="destinations.html">Destinations</a></li>
+          <li><a href="muslim-friendly-holidays.html">Muslim-friendly holidays</a></li>
           <li><a href="enquiry.html">Enquiry</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="contact.html">Contact</a></li>
@@ -149,7 +198,7 @@
   <div class="mobile-bar">
     <a href="https://wa.me/442045385838" class="btn btn-wa" data-wa data-location="mobile-bar">WhatsApp us</a>
     <a class="btn btn-ghost" data-call data-location="mobile-bar">Call</a>
-    <button type="button" class="btn btn-accent" data-open-matchmaker data-location="mobile-bar">Get a Quote</button>
+    <button type="button" class="btn btn-accent" data-open-matchmaker data-location="mobile-bar">Get a quote <small>Opens holiday finder</small></button>
   </div>
   <a href="https://wa.me/442045385838" class="btn btn-wa wa-float" data-wa data-wa-icon data-location="floating" aria-label="WhatsApp us"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.59 5.95L0 24l6.3-1.65a11.9 11.9 0 0 0 5.76 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.16-3.45-8.44zM12.07 21.3h-.01a9.4 9.4 0 0 1-4.79-1.31l-.34-.2-3.74.98 1-3.65-.22-.37a9.36 9.36 0 0 1-1.44-5.01c0-5.18 4.22-9.4 9.42-9.4 2.51 0 4.88.98 6.66 2.76a9.35 9.35 0 0 1 2.75 6.65c0 5.18-4.22 9.55-9.29 9.55zm5.16-7.02c-.28-.14-1.67-.82-1.93-.92-.26-.1-.45-.14-.64.14-.19.28-.73.92-.9 1.11-.16.19-.33.21-.61.07-.28-.14-1.18-.43-2.25-1.39-.83-.74-1.39-1.66-1.55-1.94-.16-.28-.02-.43.12-.57.13-.13.28-.33.42-.5.14-.16.19-.28.28-.47.09-.19.05-.35-.02-.5-.07-.14-.64-1.54-.88-2.11-.23-.55-.47-.48-.64-.49h-.55c-.19 0-.5.07-.76.35-.26.28-1 1-1 2.43s1.02 2.82 1.16 3.01c.14.19 2.01 3.07 4.87 4.31.68.29 1.21.47 1.62.6.68.22 1.3.19 1.79.11.55-.08 1.67-.68 1.9-1.34.24-.66.24-1.22.17-1.34-.07-.12-.26-.19-.54-.33z"/></svg></a>
   <script src="js/config.js"></script>

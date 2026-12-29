@@ -1,8 +1,9 @@
 (function () {
   var STEPS = ['Trip type', 'Destination', 'When', 'Flying from', 'Who is travelling', 'Budget'];
   var TRIPS = ['Budget adventure', 'Faith & heritage', 'Romantic', 'Family', 'Not sure'];
-  var AIRPORTS = ['Birmingham', 'Manchester', 'London (any)', 'Cardiff', 'Other'];
-  var BUDGETS = ['Under £400', '£400–£700', '£700–£1,000', '£1,000+'];
+  var AIRPORTS = ['London Heathrow', 'London Gatwick', 'London Stansted', 'London Luton', 'Birmingham', 'Manchester', 'Bristol',
+    'East Midlands', 'Leeds Bradford', 'Newcastle', 'Cardiff', 'Edinburgh', 'Glasgow', 'Belfast', 'Other'];
+  var BUDGETS = ['Under £400', '£400 to £700', '£700 to £1,000', '£1,000+'];
   var EXTRAS = ['Halal food', 'Alcohol-free hotel', 'Private pool', 'All inclusive'];
   var state = {
     tripType: '',
@@ -93,6 +94,7 @@
     ensure();
     lastTrigger = trigger || document.activeElement;
     if (preset) state.tripType = preset;
+    if (trigger && trigger.dataset.destination) state.destination = trigger.dataset.destination;
     step = 0;
     TNTConsent.event('quiz_start', { page: location.pathname, preset: preset || '' });
     TNTConsent.event('quiz_step', { step: 1, name: STEPS[0] });
@@ -220,20 +222,20 @@
     if (step === 0) body.innerHTML = '<h3 id="mm-q" tabindex="-1">What sort of trip is it?</h3>' + choices('trip', TRIPS, state.tripType);
     if (step === 1) {
       body.innerHTML = '<h3 id="mm-q" tabindex="-1">Where would you like to go?</h3>' +
-        '<p>Spain, Turkey and Greece can be quoted here. Surprise me, Other, and any destination outside those three is passed to a travel adviser.</p>' +
+        '<p>Spain, Turkey, Greece and Egypt can be quoted here. Surprise me, Other, and any destination outside those four is passed to a travel adviser.</p>' +
         choices('dest', destinationChoices(), state.destination) +
         '<label>Other destination <input id="mm-dest-other" value="' + TNTSite.escapeHtml(state.destinationOther) + '"></label>' +
         '<label class="choice"><input type="checkbox" id="mm-flights"' + (state.flightOnly ? ' checked' : '') + '> I only need flights</label>';
     }
     if (step === 2) {
       body.innerHTML = '<h3 id="mm-q" tabindex="-1">When would you like to go?</h3>' +
-        '<label>Month <input id="mm-month" type="month" value="' + TNTSite.escapeHtml(state.month) + '"></label>' +
+        '<label class="mm-field">Month <input id="mm-month" type="month" value="' + TNTSite.escapeHtml(state.month) + '"></label>' +
         '<label class="choice"><input type="checkbox" id="mm-flex"' + (state.flexible ? ' checked' : '') + '> Flexible</label>';
     }
     if (step === 3) {
       body.innerHTML = '<h3 id="mm-q" tabindex="-1">Where are you flying from?</h3>' +
-        choices('from', AIRPORTS, state.from) +
-        '<label>Other airport <input id="mm-from-other" value="' + TNTSite.escapeHtml(state.fromOther) + '"></label>';
+        '<div class="mm-options mm-options--airports">' + choices('from', AIRPORTS, state.from) + '</div>' +
+        '<label class="mm-field">Other airport <input id="mm-from-other" value="' + TNTSite.escapeHtml(state.fromOther) + '"></label>';
     }
     if (step === 4) {
       var ages = '';

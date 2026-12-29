@@ -6,9 +6,9 @@ const TNT = {
   tradingName: 'Trip N Travel',
   companyNumber: '16525641',
   registeredIn: 'England and Wales',
-  registeredOffice: '36 Scotts Road, Bromley BR1 3QD',
+  registeredOffice: '36 Scotts Road, Bromley, Kent, England, BR1 3QD',
   /* Visible on every page. The short copyright line does not replace this. */
-  legalFooterLine: 'Trip N Travel is a name used by TRIPNTRAVEL PRIVATE LTD, registered in England and Wales, company no. 16525641, registered office 36 Scotts Road, Bromley BR1 3QD. Email: info@tripntravel.co.uk.',
+  legalFooterLine: 'Trip N Travel is a name used by TRIPNTRAVEL PRIVATE LTD, registered in England and Wales. Company no. 16525641. Registered office: 36 Scotts Road, Bromley, Kent, England, BR1 3QD. Email: info@tripntravel.co.uk.',
   address: {
     streetAddress: '36 Scotts Road',
     addressLocality: 'Bromley',
@@ -25,11 +25,12 @@ const TNT = {
   founderName: 'Raja Ali',
   founderBase: '',
   founderPhoto: '',
+  reviewUrl: '',
   /* About founder card stays the role line only until Raja supplies a bio. No staff location is published. */
   showFounderBio: false,
-  contactHours: 'Messages answered 9am–8pm, 7 days',
-  /* Unverified opening hours stay off the public pages until confirmed. */
-  showContactHours: false,
+  contactHours: 'Monday to Friday, 9am to 5pm UK time; our AI assistant Sophie answers WhatsApp any time.',
+  replyPromise: 'We aim to reply within 2 working hours.',
+  showContactHours: true,
   siteUrl: 'https://tripntravel.co.uk',
   ga4Id: 'G-T3VGVEDZ7V',
   /* Privacy Notice link used above enquiry submit buttons. Root-relative so it also works on the 404 page for nested paths. */
@@ -38,7 +39,7 @@ const TNT = {
   legalPagesFinal: true,
   /* The Advisor supplied the enquiry privacy line. It is on every enquiry form. */
   privacyLineFinal: true,
-  showPtsLine: false,
+  showPtsLine: true,
   extraDestinations: [],
   /* Production enquiry function. HubSpot only, rate limited, and origin allow-listed. */
   websiteContentEndpoint: 'https://tntsalesai.netlify.app/.netlify/functions/website-content',
@@ -58,10 +59,10 @@ const TNT = {
   instalmentPublicLine: 'Spread the cost with a deposit and instalments',
   askForQuote: 'Ask for a current quote',
   /* Shown only when showPtsLine is true. */
-  ptsLine: 'Member of Protected Trust Services, membership 6393.',
+  ptsLine: 'Trip N Travel is a member of Protected Trust Services (member 6393). Flight-inclusive packages are ATOL-protected by the tour operator named on your quote.',
   /* The AI-assistant sentence stays off the public pages until this is true. */
-  showAiDisclosure: false,
-  aiDisclosure: "You'll chat with our AI travel assistant first; a travel adviser can take over whenever you like.",
+  showAiDisclosure: true,
+  aiDisclosure: "Sophie is our AI travel assistant on WhatsApp. A travel adviser can take over whenever you like.",
   heroHeadline: 'Holidays planned for you, on WhatsApp',
   heroSub: 'Budget adventures, faith and heritage trips, and romantic escapes. Tell us what you want and we will put together options.'
 };
