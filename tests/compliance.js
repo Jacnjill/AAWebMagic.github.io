@@ -52,11 +52,14 @@ for (const file of files) {
   assert.ok(!/open WhatsApp with your message so you can send it/i.test(text), `${path.relative(root, file)} still says the form opens WhatsApp with the message`);
 }
 
+// Booking Terms carry the approved protection line (the homepage line plus "and confirmation").
+// It is the only place in page HTML where PTS, its member number or ATOL may appear.
+const termsPtsLine = 'Trip N Travel is a member of Protected Trust Services (member 6393). Flight-inclusive packages are ATOL-protected by the tour operator named on your quote and confirmation.';
 for (const file of html) {
-  const text = textOf(file);
+  const base = path.basename(file);
+  const text = base === 'terms.html' ? textOf(file).replace(termsPtsLine, '') : textOf(file);
   const publicCopy = text.replace(/(?:https:\/\/tripntravel\.co\.uk)?\/atol\.html/g, '');
   assert.ok(!/\b(?:ATOL|ABTA)\b/i.test(publicCopy), `${file} mentions financial accreditation`);
-  const base = path.basename(file);
   const advisorPtsPages = new Set(['privacy.html', 'cookies.html', 'complaints.html']);
   if (!advisorPtsPages.has(base)) {
     assert.ok(!/\bPTS\b/.test(text) && !/Protected Trust Services/i.test(text), `${file} mentions PTS`);
@@ -139,9 +142,10 @@ const termsCopy = [
   'We need the passenger details the organiser asks for before payment is taken. Please check that names match passports exactly.',
   'You pay only through the secure payment link we send you. We never ask you to pay any other way. Your quote shows the total price and when each payment is due.',
   "If you pay by instalments, each payment is a payment towards the holiday price, made before you travel. Your quote sets out the dates and amounts. There is no interest or fee for using an instalment plan, and the final payment is always due before the organiser's balance date.",
+  termsPtsLine,
   'Details of the financial protection that applies to your booking are given with your confirmation.',
   "Changes and cancellations follow the organiser's conditions. Any fee the organiser charges, and any fee we charge, will be set out in your quote before you pay.",
-  'See <a href="/complaints.html">our Complaints page</a>. If we can\'t settle a complaint, we will tell you whether we agree to use an alternative dispute resolution provider.',
+  'See <a href="/complaints.html">our Complaints page</a>. Complaints about the holiday itself are for the organiser, and the organiser\'s own alternative dispute resolution arrangements apply where the organiser is required to offer them. Trip N Travel is not part of an alternative dispute resolution scheme for complaints about our own service.',
   'These terms are governed by the law of England and Wales. If you live in Scotland or Northern Ireland you may also bring proceedings in your local courts.'
 ];
 for (const paragraph of termsCopy) {
@@ -155,7 +159,12 @@ assert.ok(!termsHtml.includes('data-payment-note'), 'terms.html must not carry d
 assert.ok(!termsHtml.includes('data-instalment'), 'terms.html must not carry data-instalment');
 assert.ok(termsHtml.includes('data-crumbs'), 'terms breadcrumb must keep data-crumbs');
 assert.ok(termsHtml.slice(termsHtml.indexOf('<footer')).includes('data-company'), 'terms footer must keep the company line');
-assert.ok(!/\bprotected\b/i.test(termsHtml), 'terms.html must not say protected');
+assert.ok(!/\bprotected\b/i.test(termsHtml.replace(termsPtsLine, '')), 'terms.html says protected only in the approved PTS and ATOL line');
+assert.strictEqual(termsHtml.split(termsPtsLine).length, 2, 'terms.html carries the approved protection line once');
+const configPtsLine = 'Trip N Travel is a member of Protected Trust Services (member 6393). Flight-inclusive packages are ATOL-protected by the tour operator named on your quote.';
+assert.ok(config.includes("ptsLine: '" + configPtsLine + "'"), 'the homepage line in config is unchanged');
+assert.strictEqual(termsPtsLine, configPtsLine.replace('your quote.', 'your quote and confirmation.'), 'terms line matches the homepage line plus "and confirmation"');
+assert.ok(!/alternative dispute resolution provider|ADR provider|ProtectedTrust ADR/i.test(termsHtml + textOf(path.join(root, 'complaints.html'))), 'no ADR provider is named');
 assert.ok(!/trust-account/i.test(termsHtml), 'terms.html must not say trust-account');
 assert.ok(!fs.existsSync(path.join(root, 'protection.html')), 'protection.html must not be published');
 
@@ -509,14 +518,21 @@ assert.ok(textOf(path.join(root, 'cookies.html')).includes('how to use them: <a 
 assert.ok(textOf(path.join(root, 'cookies.html')).includes('2 years by default. Chrome may limit it to 400 days, and Safari to 7 days, if you do not visit again.'));
 assert.ok(textOf(path.join(root, 'privacy.html')).includes('our separate <a href="cookies.html">Cookie Notice</a>.'));
 assert.ok(textOf(path.join(root, 'complaints.html')).includes('covered in our <a href="privacy.html">Privacy Notice</a>.'));
-assert.ok(textOf(path.join(root, 'complaints.html')).includes("If you complain by phone, we'll note the details in writing. We don't currently record calls."));
+// Calls are recorded and transcribed when the recorded line is on, so no page may say they are not.
+assert.ok(textOf(path.join(root, 'complaints.html')).includes("If you complain by phone, we'll note the details in writing. Calls may be recorded and transcribed. If a call is recorded, you're told at the start of the call."));
+for (const name of ['privacy.html', 'complaints.html', 'cookies.html', 'terms.html']) {
+  assert.ok(!/don't currently record calls|do not record calls|never record/i.test(textOf(path.join(root, name))), name + ' still says calls are not recorded');
+}
 assert.ok(!textOf(path.join(root, 'complaints.html')).includes('the call may be recorded'));
 assert.ok(!textOf(path.join(root, 'complaints.html')).includes('as explained in our <a href="privacy.html">Privacy Notice</a>.'));
-assert.ok(textOf(path.join(root, 'privacy.html')).includes("We don't currently record calls. If we start, we'll tell you at the start of every call."));
+assert.ok(textOf(path.join(root, 'privacy.html')).includes('Calls may be recorded and transcribed. If a call is recorded, we tell you at the start of the call.'));
+assert.ok(textOf(path.join(root, 'privacy.html')).includes("Calls with us may be recorded and transcribed. If a call is recorded, you're told at the start of the call. We use recordings and transcripts to handle your enquiry and to improve our service."));
+assert.ok(!textOf(path.join(root, 'privacy.html')).includes('to carry out our contract with you'), 'privacy must not say the holiday contract is with Trip N Travel');
+assert.ok(textOf(path.join(root, 'privacy.html')).includes('The contract for the travel services is with the organiser.'));
 assert.ok(!textOf(path.join(root, 'privacy.html')).includes('Who looks after the recordings for us: we handle calls through our phone system provider, 3CX, and Twilio, which carries our calls, records and stores them on our behalf (see sections 6 and 7).'));
 assert.ok(textOf(path.join(root, 'privacy.html')).includes('They act on our instructions, apart from limited purposes of their own, such as security and keeping their services running, which they explain in their own privacy notices:'));
 assert.ok(textOf(path.join(root, 'privacy.html')).includes('Meta: its WhatsApp Business platform, which we use to send and receive our WhatsApp messages, and Facebook and Instagram lead forms and adverts'));
-assert.ok(textOf(path.join(root, 'privacy.html')).includes("3CX and Twilio: 3CX is our phone system provider. Twilio carries our phone calls. We don't currently record calls."));
+assert.ok(textOf(path.join(root, 'privacy.html')).includes('3CX and Twilio: 3CX is our phone system provider. Twilio carries our phone calls and makes our call recordings when a call is recorded.'));
 assert.ok(!textOf(path.join(root, 'privacy.html')).includes('3CX and Twilio: 3CX is our phone system provider. Twilio carries our phone calls, and records and stores our call recordings for us'));
 assert.ok(!textOf(path.join(root, 'privacy.html')).includes('Calls with Trip N Travel advisers are recorded for training, quality and complaint-handling purposes.'));
 assert.ok(!textOf(path.join(root, 'privacy.html')).includes('Calls with our advisers are recorded. We tell you at the start of every call.'));
@@ -552,11 +568,19 @@ assert.ok(dietarySection.includes('<p>' + dietaryParagraph + '</p>'), 'dietary s
 assert.ok(!dietarySection.includes('{{'), 'the dietary section must contain no {{');
 assert.ok(!dietarySection.includes('draft'), 'the dietary section must contain no draft');
 assert.ok(!privacyHtml.includes('{{'), 'privacy.html must contain no {{');
-assert.ok(textOf(path.join(root, 'privacy.html')).includes('Office hours: 7 days a week, 9:00am to 8:00pm UK time'));
-assert.ok(textOf(path.join(root, 'privacy.html')).includes('Our office hours are 7 days a week, 9:00am to 8:00pm UK time.'));
-assert.ok(textOf(path.join(root, 'cookies.html')).includes('Our office hours are 7 days a week, 9:00am to 8:00pm UK time.'));
-assert.ok(textOf(path.join(root, 'complaints.html')).includes('Contact us during our office hours: 7 days a week, 9:00am to 8:00pm UK time.'));
-assert.ok(textOf(path.join(root, 'complaints.html')).includes('during our office hours, 7 days a week, 9:00am to 8:00pm UK time'));
+// One set of opening hours everywhere: Monday to Friday, 9am to 5pm UK time; Sophie answers WhatsApp any time.
+assert.ok(config.includes("contactHours: 'Monday to Friday, 9am to 5pm UK time; our AI assistant Sophie answers WhatsApp any time.'"));
+assert.ok(textOf(path.join(root, 'privacy.html')).includes('Office hours: Monday to Friday, 9am to 5pm UK time. Sophie, our AI assistant, answers WhatsApp any time.'));
+assert.ok(textOf(path.join(root, 'privacy.html')).includes('Our office hours are Monday to Friday, 9am to 5pm UK time. Sophie, our AI assistant, answers WhatsApp any time.'));
+assert.ok(textOf(path.join(root, 'cookies.html')).includes('Our office hours are Monday to Friday, 9am to 5pm UK time. Sophie, our AI assistant, answers WhatsApp any time.'));
+assert.ok(textOf(path.join(root, 'complaints.html')).includes('Contact us during our office hours: Monday to Friday, 9am to 5pm UK time.'));
+assert.ok(textOf(path.join(root, 'complaints.html')).includes('during our office hours, Monday to Friday, 9am to 5pm UK time'));
+assert.ok(textOf(path.join(root, 'complaints.html')).includes('Sophie, our AI assistant, answers WhatsApp any time'));
+for (const file of files) {
+  if (/\.(woff2|jpg|png|webp|avif)$/.test(file)) continue;
+  const shipped = textOf(file);
+  assert.ok(!/7 days a week|9:00am to 8:00pm|9am to 8pm/i.test(shipped), path.relative(root, file) + ' still has the old office hours');
+}
 assert.ok(textOf(path.join(root, 'complaints.html')).includes('not available around the clock'));
 assert.ok(textOf(path.join(root, 'complaints.html')).includes('<a href="tel:+442045385838">+44 20 4538 5838</a>'));
 assert.ok(textOf(path.join(root, 'complaints.html')).includes('<a href="https://wa.me/442045385838" data-wa data-location="complaints-primary">020 4538 5838</a>'));
@@ -606,6 +630,67 @@ const notFoundPage = textOf(path.join(root, '404.html'));
 for (const m of notFoundPage.matchAll(/href="([^":#?]+\.html)"/g)) assert.ok(m[1].startsWith('/'), '404 page link must be root-relative: ' + m[1]);
 assert.ok(matchmaker.includes('reply on WhatsApp'));
 assert.ok(matchmaker.includes('hubspotEnabled'));
+
+// Cookie banner matches the Cookie Notice: analytics only, no marketing toggle while no marketing tag is installed.
+assert.ok(!consentJs.includes('cookie-marketing'), 'the banner must not offer a Marketing toggle');
+assert.ok(!/Analytics and marketing stay off/i.test(consentJs), 'the banner must not imply marketing cookies exist');
+assert.ok(consentJs.includes('We use analytics only if you allow it. We do not use marketing or advertising cookies.'));
+assert.ok(!/marketing: true/.test(consentJs), 'no saved choice turns marketing on');
+assert.ok(!/<script[^>]+src="https?:\/\/(?!www\.googletagmanager\.com)/i.test(html.map(textOf).join('\n')), 'no third-party tag script is installed in page HTML');
+
+// About: Sophie replies first; Raja or the team handle every booking.
+assert.ok(!aboutHtml.includes('I plan trips personally'), 'about must not say Raja plans trips personally');
+assert.ok(aboutHtml.includes('Sophie, our AI assistant, replies first on WhatsApp. Raja or the team handle every booking.'));
+
+// Enquiry copy is honest that holiday details and the reference are saved.
+assert.ok(!/does not save your holiday details|hasn.t saved your holiday details|are saved as .Other./.test(enquiryHtml));
+assert.ok(forms.includes('body.reference = reference'), 'the lead carries the reference');
+
+// Redirects for retired pages land on packages with a from= marker, and packages explains it.
+for (const [from, marker] of [['/adventure', 'adventure'], ['/adventure.html', 'adventure'], ['/romantic-escapes', 'romantic'], ['/romantic-escapes.html', 'romantic']]) {
+  assert.ok(new RegExp('from = "' + from.replace('.', '\\.') + '"\\s*\\n\\s*to = "/packages\\.html\\?from=' + marker + '"').test(netlify), from + ' redirect needs ?from=' + marker);
+}
+assert.ok(textOf(path.join(root, 'adventure.html')).includes("location.replace('/packages.html?from=adventure')"));
+assert.ok(textOf(path.join(root, 'romantic-escapes.html')).includes("location.replace('/packages.html?from=romantic')"));
+const packagesHtml = textOf(path.join(root, 'packages.html'));
+assert.ok(packagesHtml.includes('data-redirect-note role="status" hidden'), 'packages has the redirect note slot');
+assert.ok(siteJs.includes("adventure: 'Our adventure holidays page now leads here, to our current holiday packages.'"));
+assert.ok(siteJs.includes("romantic: 'Our romantic escapes page now leads here, to our current holiday packages.'"));
+
+// Packages: the deal list and its filters come straight after the hero, above the other sections.
+const listAt = packagesHtml.indexOf('id="holidays"');
+assert.ok(listAt !== -1 && listAt < packagesHtml.indexOf('Browse by holiday type') && listAt < packagesHtml.indexOf('<h2>Prices and paying</h2>'),
+  'the packages list and filters sit at the top of the page');
+const packagesJs = textOf(path.join(root, 'js/website-packages.js'));
+assert.ok(packagesJs.includes("filterSelect('price', 'Price per person'") && packagesJs.includes("filterSelect('board', 'Board basis'"), 'price and board filters');
+assert.ok(!packagesJs.includes('Departure date: soonest first'), 'the long sort label that clipped on phones is gone');
+assert.ok(siteCss.includes('.deal-filter-sort { grid-column: 1 / -1; }'), 'sort gets its own row on phones');
+
+// Mobile menu lists all four countries.
+for (const [name, href] of [['Spain', '/spain-holidays.html'], ['Greece', '/greece-holidays.html'], ['Turkey', '/turkey-holidays.html'], ['Egypt', '/egypt-holidays.html']]) {
+  assert.ok(siteJs.includes("['" + name + "', '" + href + "']"), name + ' must be in the mobile menu');
+  assert.ok(fs.existsSync(path.join(root, href.slice(1))), href + ' exists');
+}
+
+// Homepage: about three visible WhatsApp calls to action (header, hero, then the mobile bar on phones or the floating button on desktop).
+const homeWa = (indexHtml.match(/<a\b[^>]*\bdata-wa\b[^>]*>/g) || []).filter((tag) => !/data-location="cms-packages"/.test(tag));
+const homeLocations = homeWa.map((tag) => (tag.match(/data-location="([^"]+)"/) || [])[1]).sort();
+assert.deepStrictEqual(homeLocations, ['floating', 'header-digits', 'hero', 'mobile-bar'],
+  'homepage WhatsApp links: header, hero, mobile bar (phones) and floating button (desktop) only');
+assert.ok(siteCss.includes('.wa-float { display: none; }') && /@media \(min-width: 768px\) \{[\s\S]*?\.mobile-bar \{ display: none; \}/.test(siteCss),
+  'the mobile bar and the floating button are never both visible, so a visitor sees three');
+assert.ok(indexHtml.includes('data-from-price hidden'), 'homepage has the from-price line, hidden until the live feed fills it');
+assert.ok(!/from £\d/i.test(indexHtml), 'no price is hard-coded on the homepage');
+assert.ok(packagesJs.includes("'Current holidays from ' + money + ' pp, based on 2 adults sharing.'"));
+
+// Country pages have a hero photo: self-hosted for Spain, Greece and Turkey; Egypt uses an approved deal hero from the feed.
+for (const country of ['spain', 'greece', 'turkey']) {
+  const page = textOf(path.join(root, country + '-holidays.html'));
+  assert.ok(page.includes('<figure class="country-hero">') && page.includes('images/photos/' + country + '.webp'), country + ' needs a hero photo');
+  assert.ok(textOf(path.join(root, 'IMAGE-CREDITS.md')).includes('images/photos/' + country + '.avif'), country + ' photo is credited');
+}
+assert.ok(textOf(path.join(root, 'egypt-holidays.html')).includes('<figure class="country-hero" data-country-hero hidden></figure>'));
+assert.ok(packagesJs.includes('function showCountryHero(cards)'));
 
 const { spawnSync } = require('child_process');
 const cookieRun = spawnSync(process.execPath, [path.join(__dirname, 'cookie-banner.js')], {

@@ -63,17 +63,18 @@
       <form class="form-card" data-form="enquiry" data-location="enquiry-form">
         <p>Prefer to chat? <a href="https://wa.me/442045385838" data-wa data-location="enquiry-alternative">Message Sophie on WhatsApp</a></p>
         <p data-hours hidden></p>
+        <p class="form-key">Fields marked <span class="req">(required)</span> must be filled in. Fields marked (optional) can be left blank.</p>
         <fieldset>
           <legend>1. Holiday details</legend>
           <div class="enquiry-grid">
-            <label>Destination country
+            <label>Destination country <span class="req">(required)</span>
               <select id="enquiry-destination" name="destination" required>
                 <option value="">Choose a country</option>
                 <option>Spain</option><option>Turkey</option><option>Greece</option><option>Egypt</option><option>Other</option>
               </select>
             </label>
-            <label hidden>Other destination <input name="destinationOther" pattern=".*\S.*" maxlength="100"></label>
-            <label>Departure airport
+            <label hidden>Other destination <span class="req">(required)</span> <input name="destinationOther" pattern=".*\S.*" maxlength="100"></label>
+            <label>Departure airport <span class="req">(required)</span>
               <select name="airport" required>
                 <option value="">Choose an airport</option>
                 <option>Birmingham</option><option>Manchester</option><option>London Heathrow</option>
@@ -83,37 +84,37 @@
                 <option>Belfast</option><option>Cardiff</option><option>Other</option>
               </select>
             </label>
-            <label hidden>Other airport <input name="airportOther" pattern=".*\S.*" maxlength="100"></label>
-            <label>Preferred departure date <input name="when" type="date" required></label>
-            <label class="choice"><input type="checkbox" name="flexible"> My dates are flexible</label>
-            <label>Adults <input name="adults" type="number" min="1" value="2" required></label>
-            <label>Children <input name="children" type="number" min="0" value="0" required></label>
-            <label hidden>Child ages at departure <input name="ages" placeholder="For example, 4, 10" maxlength="100"></label>
-            <label>Budget
-              <select name="basis"><option>Per person</option><option>Total for whole party</option></select>
+            <label hidden>Other airport <span class="req">(required)</span> <input name="airportOther" pattern=".*\S.*" maxlength="100"></label>
+            <label>Preferred departure date <span class="req">(required)</span> <input name="when" type="date" required></label>
+            <label class="choice"><input type="checkbox" name="flexible"> My dates are flexible (optional)</label>
+            <label>Adults <span class="req">(required)</span> <input name="adults" type="number" min="1" value="2" required></label>
+            <label>Children <span class="req">(required, 0 if none)</span> <input name="children" type="number" min="0" value="0" required></label>
+            <label hidden>Child ages at departure <span class="req">(required)</span> <input name="ages" placeholder="For example, 4, 10" maxlength="100"></label>
+            <label>Budget is <span class="req">(required)</span>
+              <select name="basis" required><option>Per person</option><option>Total for whole party</option></select>
             </label>
-            <label>Amount (£) <input name="amount" type="number" min="1" inputmode="numeric" required></label>
-            <label>Board basis
+            <label>Budget amount in £ <span class="req">(required)</span> <input name="amount" type="number" min="1" inputmode="numeric" required></label>
+            <label>Board basis (optional)
               <select name="board">
                 <option>Any</option><option>All Inclusive</option><option>Half Board</option>
                 <option>Bed &amp; Breakfast</option><option>Room Only</option><option>Self Catering</option>
               </select>
             </label>
-            <label class="choice"><input type="checkbox" name="flightOnly"> I only need flights</label>
+            <label class="choice"><input type="checkbox" name="flightOnly"> I only need flights (optional)</label>
           </div>
           <label>Notes (optional) <textarea name="message" maxlength="1300" placeholder="For example, how many nights would you like to stay?"></textarea></label>
         </fieldset>
         <fieldset>
           <legend>2. Contact details</legend>
-          <label>Full name (required) <input id="en-name" name="fullName" required pattern=".*\S.*" autocomplete="name"></label>
-          <label>UK mobile number (required)
+          <label>Full name <span class="req">(required)</span> <input id="en-name" name="fullName" required pattern=".*\S.*" autocomplete="name"></label>
+          <label>UK mobile number <span class="req">(required)</span>
             <input id="en-phone" name="phone" type="tel" required autocomplete="tel" pattern="(?:0|\+44)\s*7(?:[\s\-]*[0-9]){9}" title="Enter a UK mobile number starting with 07 or +44 7">
           </label>
           <label>Email address (optional) <input id="en-email" name="email" type="email" autocomplete="email"></label>
         </fieldset>
         <div class="choice">
           <input id="en-consent" name="enquiryConsent" type="checkbox" required>
-          <label for="en-consent">I agree to Trip N Travel contacting me about this enquiry (see <a href="privacy.html">Privacy Policy</a>)</label>
+          <label for="en-consent">I agree to Trip N Travel contacting me about this enquiry (see <a href="privacy.html">Privacy Policy</a>) <span class="req">(required)</span></label>
         </div>
         <label class="choice"><input id="en-marketing" name="tnt_marketing_consent" type="checkbox" value="whatsapp"> (Optional) Yes, I'd like to receive holiday news from Trip N Travel by WhatsApp. I can unsubscribe at any time by replying STOP or by telling you.</label>
         <p>We'll reply by WhatsApp, phone or email. Nothing is booked yet.</p>
@@ -122,20 +123,22 @@
         <div class="honeypot" aria-hidden="true">
           <input name="company_website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         </div>
-        <p>We save your contact details and destination for a callback. Egypt and other destinations outside Spain, Turkey and Greece are saved as “Other”. The form does not save your holiday details or reference.</p>
+        <p>When you send this form, we save your contact details, your holiday details and an enquiry reference, so we can call you back and prepare your options. You will see the reference on screen.</p>
         <button class="btn btn-accent" type="submit">Request a callback</button>
         <p data-status role="status"></p>
       </form>
       <div class="form-card" data-confirmation role="status" tabindex="-1" hidden>
         <h2>Your callback request has been sent</h2>
-        <p>We’ve saved your contact details so we can call you back. Your destination is recorded as <strong data-saved-destination></strong>. The form hasn’t saved your holiday details or reference. To share both with Sophie, open WhatsApp below and press send.</p>
-        <p>Your reference is <strong data-reference></strong>.</p>
+        <p class="enquiry-ref" data-reference-line>Your reference is <strong data-reference></strong>.</p>
+        <p data-details-saved hidden>We’ve saved your contact details, your holiday details and this reference. Your destination is saved as <strong data-saved-destination></strong>. Please quote the reference if you contact us about this enquiry.</p>
+        <p class="enquiry-ref" data-details-unsaved hidden>We received your enquiry. Your reference is <strong data-reference-copy></strong>. Please send your holiday details to Sophie on WhatsApp so we can be sure we have them.</p>
         <h3>Your holiday request</h3>
         <p data-summary></p>
         <h3>What happens next</h3>
         <p>We’ll contact you by WhatsApp, phone or email to discuss your options. Nothing is booked yet.</p>
         <p data-hours hidden></p>
-        <a class="btn btn-wa" data-reference-link target="_blank" rel="noopener">Share holiday details on WhatsApp</a>
+        <p>If you would like to chat now, you can send the same details and reference to Sophie on WhatsApp.</p>
+        <a class="btn btn-wa" data-reference-link target="_blank" rel="noopener">Chat with Sophie on WhatsApp</a>
       </div>
     </div></section>
 

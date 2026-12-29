@@ -185,8 +185,9 @@ async function main() {
         if (hubspotHits(accepted.requests).length) fail(file + ' ' + width.name + ' HubSpot request after Accept all while the form switch is off');
         const acceptState = await readState(accepted.context, accepted.page);
         const acceptChoice = JSON.parse(acceptState.storage.consent || 'null');
-        if (!acceptChoice || acceptChoice.analytics !== true || acceptChoice.marketing !== true) {
-          fail(file + ' ' + width.name + ' Accept all did not store both choices on');
+        // No marketing tag is installed, so Accept all turns analytics on and leaves marketing off.
+        if (!acceptChoice || acceptChoice.analytics !== true || acceptChoice.marketing !== false) {
+          fail(file + ' ' + width.name + ' Accept all did not store analytics on and marketing off');
         }
         const acceptClickRequests = accepted.requests.slice();
         accepted.requests.length = 0;
@@ -300,7 +301,7 @@ async function main() {
   lines.push('');
   lines.push('Accept all may request Google Analytics, because that measurement id is set. No Meta or TikTok loader is in the build, and the HubSpot embed is not on any page.');
   lines.push('');
-  lines.push('localStorage before a choice is empty. After Reject all the only new key is `tnt-consent`, with analytics and marketing false. After Accept all the same key has both true. No non-essential cookies were set before a choice or after Reject all. Google Analytics cookies (`_ga`, `_ga_T3VGVEDZ7V`) appear only after Accept all.');
+  lines.push('localStorage before a choice is empty. After Reject all the only new key is `tnt-consent`, with analytics and marketing false. After Accept all the same key has analytics true and marketing false, because no marketing tag is installed. No non-essential cookies were set before a choice or after Reject all. Google Analytics cookies (`_ga`, `_ga_T3VGVEDZ7V`) appear only after Accept all.');
   lines.push('');
   lines.push('## Storage and cookies');
   lines.push('');

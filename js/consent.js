@@ -66,8 +66,9 @@
       if (window['ga-disable-' + TNT.ga4Id]) window['ga-disable-' + TNT.ga4Id] = false;
       loadGa();
     }
-    /* No marketing tags are installed. The marketing choice is still stored so
-       a future tag can respect it; add its loader here, gated on choice.marketing. */
+    /* No marketing tags are installed, so the banner offers analytics only and
+       every saved choice stores marketing: false. If a marketing tag is ever added,
+       bring back a Marketing toggle and load the tag here, gated on choice.marketing. */
   }
 
   function event(name, params) {
@@ -102,7 +103,7 @@
     el.setAttribute('role', 'region');
     el.setAttribute('aria-label', 'Cookie choices');
     el.innerHTML =
-      '<p>Analytics and marketing stay off unless you allow them.</p>' +
+      '<p>We use analytics only if you allow it. We do not use marketing or advertising cookies.</p>' +
       '<div class="cookie-actions">' +
       '<button type="button" class="btn" data-cookie="accept">Accept all</button>' +
       '<button type="button" class="btn" data-cookie="reject">Reject all</button>' +
@@ -111,8 +112,7 @@
       '<div id="cookie-settings"' + (openSettings ? '' : ' hidden') + '>' +
       '<label class="choice"><input type="checkbox" checked disabled> Necessary (always on)</label>' +
       '<label class="choice"><input type="checkbox" id="cookie-analytics"' + (current.analytics ? ' checked' : '') + '> Analytics</label>' +
-      '<label class="choice"><input type="checkbox" id="cookie-marketing"' + (current.marketing ? ' checked' : '') + '> Marketing</label>' +
-      '<p class="muted">Analytics is Google Analytics. Marketing tags stay off unless you allow them.</p>' +
+      '<p class="muted">Analytics is Google Analytics. We do not use marketing or advertising cookies.</p>' +
       '<button type="button" class="btn btn-accent" data-cookie="save">Save cookie settings</button>' +
       '</div>';
     document.body.appendChild(el);
@@ -122,7 +122,7 @@
       if (!btn) return;
       var action = btn.getAttribute('data-cookie');
       if (action === 'accept') {
-        write({ necessary: true, analytics: true, marketing: true, updated: new Date().toISOString() });
+        write({ necessary: true, analytics: true, marketing: false, updated: new Date().toISOString() });
         closeBanner(el);
       } else if (action === 'reject') {
         write({ necessary: true, analytics: false, marketing: false, updated: new Date().toISOString() });
@@ -138,7 +138,7 @@
         write({
           necessary: true,
           analytics: !!document.getElementById('cookie-analytics').checked,
-          marketing: !!document.getElementById('cookie-marketing').checked,
+          marketing: false,
           updated: new Date().toISOString()
         });
         closeBanner(el);
