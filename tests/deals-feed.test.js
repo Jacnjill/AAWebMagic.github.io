@@ -202,3 +202,22 @@ assert.strictEqual(hotlinked[0].heroImageUrl, '');
 assert.strictEqual(hotlinked[0].pricePerNightLabel, 'From £71 pp/night');
 
 console.log('deals feed tests passed');
+
+// Deal reference: the WhatsApp pre-fill ends with "Ref: <code>" when the feed supplies one.
+{
+  const rows = JSON.parse(JSON.stringify(sample));
+  const list = Array.isArray(rows) ? rows : rows.packages;
+  const target = list.find((row) => (row.hotel_name || row.hotel) === 'Mediterra Art Hotel');
+  target.deal_ref = 'TNT-TR-MEDITERRA-0514';
+  const withRef = feed.selectPublicCards(rows, now);
+  const refCard = withRef.find((card) => card.hotel === 'Mediterra Art Hotel');
+  assert.strictEqual(refCard.dealRef, 'TNT-TR-MEDITERRA-0514');
+  assert.ok(feed.whatsappText(refCard).endsWith('. Ref: TNT-TR-MEDITERRA-0514'), feed.whatsappText(refCard));
+  assert.ok(decodeURIComponent(feed.whatsappHref(refCard)).endsWith('Ref: TNT-TR-MEDITERRA-0514'));
+  const noRef = withRef.find((card) => card.hotel !== 'Mediterra Art Hotel');
+  assert.strictEqual(noRef.dealRef, '');
+  assert.ok(!/Ref:/.test(feed.whatsappText(noRef)), 'no ref means the message is unchanged');
+  target.deal_ref = 'supplier-cost-123';
+  assert.strictEqual(feed.selectPublicCards(rows, now).find((card) => card.hotel === 'Mediterra Art Hotel').dealRef, '', 'malformed refs are ignored');
+  console.log('deal ref checks passed');
+}

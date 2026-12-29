@@ -196,7 +196,8 @@
       pricePerNightLabel: pricePerNight ? 'From £' + pricePerNight + ' pp/night' : '',
       heroImageUrl: heroUrl(row),
       atolSmallPrint: atolPrint(row),
-      approvedAt: pick(row, 'approved_at', 'approvedAt') || ''
+      approvedAt: pick(row, 'approved_at', 'approvedAt') || '',
+      dealRef: dealRef(pick(row, 'deal_ref', 'dealRef'))
     };
   }
 
@@ -251,6 +252,12 @@
     });
   }
 
+  // Short public deal reference, e.g. TNT-ES-ELBA-0306. Anything else is ignored.
+  function dealRef(value) {
+    var ref = str(value).toUpperCase();
+    return /^TNT-[A-Z]{2}-[A-Z0-9]{2,12}-\d{4}(-\d{1,2})?$/.test(ref) ? ref : '';
+  }
+
   function whatsappText(card) {
     var bits = [
       stripBannedCopy(card.destination),
@@ -259,7 +266,8 @@
       card.departs ? 'departing ' + card.departs : '',
       card.price ? 'from £' + card.price + ' pp' : ''
     ].filter(Boolean);
-    return stripBannedCopy("Hi Trip N Travel, I would like to enquire about " + bits.join(', ') + '.');
+    var text = stripBannedCopy("Hi Trip N Travel, I would like to enquire about " + bits.join(', ') + '.');
+    return card.dealRef ? text + ' Ref: ' + card.dealRef : text;
   }
 
   function whatsappHref(card, number) {
