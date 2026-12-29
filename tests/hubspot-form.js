@@ -36,8 +36,10 @@ async function launch() {
 }
 
 async function fill(page, marketing) {
-  await page.fill('#en-first', 'Raja');
-  await page.fill('#en-last', 'Ali');
+  await page.fill('#en-name', 'Raja Ali');
+  await page.selectOption('[name="airport"]', 'Bristol');
+  await page.fill('[name="when"]', '2030-06-01');
+  await page.fill('[name="amount"]', '800');
   await page.fill('#en-email', 'raja@example.com');
   await page.fill('#en-phone', '07700900123');
   await page.selectOption('#enquiry-destination', 'Spain');
@@ -177,8 +179,8 @@ async function main() {
       if (hubspotUrl.test(captured.url)) fail('submission still used HubSpot');
       const payload = JSON.parse(captured.body);
       const keys = Object.keys(payload);
-      const wanted = ['firstname', 'lastname', 'phone', 'email', 'tnt_destination', 'whatsapp_marketing_consent', 'page_url', 'source', 'company_website'];
-      if (keys.join(',') !== wanted.join(',')) fail('JSON keys were ' + keys.join(','));
+      const wanted = ['firstname', 'lastname', 'phone', 'email', 'tnt_destination', 'when', 'message', 'whatsapp_marketing_consent', 'page_url', 'source', 'company_website'];
+      if (keys.sort().join(',') !== wanted.sort().join(',')) fail('JSON keys were ' + keys.join(','));
       if (payload.firstname !== 'Raja' || payload.lastname !== 'Ali') fail('name fields were not sent');
       if (payload.phone !== '07700900123') fail('phone was not sent');
       if (payload.email !== 'raja@example.com') fail('email was not sent');
@@ -193,11 +195,11 @@ async function main() {
     }
     const logs = await accepted.evaluate(() => window.__logs || []);
     if (logs.some((line) => line.includes('07700900123') || line.includes('raja@example.com'))) fail('personal data was logged');
-    const okStatus = await accepted.locator('[data-status]').innerText();
+    const okStatus = await accepted.locator('[data-confirmation]').innerText();
     if (!okStatus.includes('Your enquiry has been sent')) fail('success state missing: ' + okStatus);
     const openedOnSuccess = await accepted.evaluate(() => window.__opened || 0);
     if (openedOnSuccess !== 0) fail('the form opened a message after the enquiry was sent');
-    if (captured && Object.prototype.hasOwnProperty.call(JSON.parse(captured.body), 'message')) fail('the form sent the message field');
+    if (captured && !JSON.parse(captured.body).message.includes('Departure airport: Bristol')) fail('missing airport');
     await accepted.close();
 
     const unticked = await browser.newPage();
@@ -214,7 +216,7 @@ async function main() {
     }, endpoint);
     await fill(unticked, false);
     await unticked.fill('#en-email', '');
-    await unticked.evaluate(() => { document.querySelector('#en-last').required = false; document.querySelector('#en-last').value = ''; });
+    await unticked.fill('#en-name', 'Raja');
     await unticked.click('button[type="submit"]');
     await wait(500);
     if (!untickedBody) fail('unticked consent did not submit');
@@ -271,6 +273,18 @@ async function main() {
     if (linkedNotice.href !== 'https://tripntravel.co.uk/privacy') fail('privacyUrl did not become the Privacy Notice link');
     if (linkedNotice.text !== 'Privacy Notice') fail('Privacy Notice link text changed');
     if (!linkedNotice.rest.includes('Find out more in our')) fail('privacy notice sentence changed');
+    let stubPosts = 0;
+    await linked.route(endpoint, route => { stubPosts++; return route.abort(); });
+    await linked.evaluate(url => { window.TNT_STUB_LEAD_SUBMIT = true; TNT.leadEndpoint = url; }, endpoint);
+    await fill(linked, false);
+    await linked.fill('[name="children"]', '2');
+    await linked.fill('[name="ages"]', '4, 9');
+    await linked.click('button[type="submit"]');
+    const panel = linked.locator('[data-confirmation]');
+    const ref = await panel.locator('[data-reference]').textContent();
+    if (stubPosts || !(await panel.isVisible()) || await linked.isVisible('[data-form="enquiry"]')) fail('stub submission failed');
+    if (!/^TNT-ENQ-[A-Z0-9]+$/.test(ref) || !(await panel.locator('a').getAttribute('href')).includes(ref)) fail('reference missing');
+    if (!(await panel.innerText()).includes('Child ages: 4, 9')) fail('child ages missing');
     await linked.close();
   } finally {
     await browser.close();

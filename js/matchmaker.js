@@ -1,9 +1,9 @@
 (function () {
   var STEPS = ['Trip type', 'Destination', 'When', 'Flying from', 'Who is travelling', 'Budget'];
   var TRIPS = ['Budget adventure', 'Faith & heritage', 'Romantic', 'Family', 'Not sure'];
-  var AIRPORTS = ['London Heathrow', 'London Gatwick', 'London Stansted', 'London Luton', 'Birmingham', 'Manchester',
+  var AIRPORTS = ['London Heathrow', 'London Gatwick', 'London Stansted', 'London Luton', 'Birmingham', 'Manchester', 'Bristol',
     'East Midlands', 'Leeds Bradford', 'Newcastle', 'Cardiff', 'Edinburgh', 'Glasgow', 'Belfast', 'Other'];
-  var BUDGETS = ['Under £400', '£400–£700', '£700–£1,000', '£1,000+'];
+  var BUDGETS = ['Under £400', '£400 to £700', '£700 to £1,000', '£1,000+'];
   var EXTRAS = ['Halal food', 'Alcohol-free hotel', 'Private pool', 'All inclusive'];
   var state = {
     tripType: '',

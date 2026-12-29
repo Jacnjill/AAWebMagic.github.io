@@ -56,7 +56,7 @@
     scope.querySelectorAll('[data-hours]').forEach(function (el) {
       if (TNT.showContactHours && TNT.contactHours && !/\{\{/.test(TNT.contactHours)) {
         el.hidden = false;
-        el.textContent = TNT.contactHours;
+        el.textContent = TNT.replyPromise + ' ' + TNT.contactHours;
       } else {
         el.remove();
       }
@@ -104,45 +104,31 @@
     scope.querySelectorAll('[data-year]').forEach(function (el) {
       el.textContent = '© ' + new Date().getFullYear() + ' ' + TNT.tradingName;
     });
-    scope.querySelectorAll('[data-flag-trust]').forEach(function (el) {
-      if (TNT.showPtsLine) {
-        el.hidden = false;
-        el.textContent = TNT.ptsLine;
-      } else {
-        el.remove();
-      }
+    scope.querySelectorAll('[data-pts-block]').forEach(function (el) {
+      el.hidden = !TNT.showPtsLine;
+      el.textContent = TNT.showPtsLine ? TNT.ptsLine : '';
     });
     var trust = document.getElementById('trust-list');
-    if (trust && TNT.showPtsLine && !trust.querySelector('[data-pts-live]')) {
-      var pts = document.createElement('li');
-      pts.setAttribute('data-pts-live', '');
-      pts.textContent = TNT.ptsLine;
-      trust.appendChild(pts);
-    }
     if (trust && TNT.googleRating != null && TNT.googleRating !== '' && !trust.querySelector('[data-rating-live]')) {
       var rating = document.createElement('li');
       rating.setAttribute('data-rating-live', '');
       rating.textContent = 'Google rating ' + TNT.googleRating;
       trust.appendChild(rating);
     }
-    var raja = document.getElementById('meet-raja');
+    scope.querySelectorAll('[data-review-hook]').forEach(function (el) {
+      try {
+        var url = new URL(TNT.reviewUrl);
+        if (url.protocol !== 'https:') return;
+        el.querySelector('a').href = url.href;
+        el.hidden = false;
+      } catch (e) { el.hidden = true; }
+    });
     var photo = TNT.founderPhoto;
     var usablePhoto = photo && !/placeholder|team\.jpg/i.test(photo);
-    if (raja) {
-      if (!usablePhoto) raja.remove();
-      else {
-        raja.hidden = false;
-        var img = raja.querySelector('img');
-        if (img) {
-          img.src = photo;
-          img.alt = TNT.founderName + ', founder of ' + TNT.tradingName;
-        }
-      }
-    }
     scope.querySelectorAll('[data-founder-bio]').forEach(function (el) {
       el.hidden = !(TNT.showFounderBio && !/\{\{/.test(el.textContent || ''));
     });
-    scope.querySelectorAll('[data-founder-slot]').forEach(function (el) {
+    scope.querySelectorAll('[data-founder-photo-slot]').forEach(function (el) {
       if (usablePhoto) {
         el.hidden = false;
         el.textContent = '';
@@ -153,34 +139,8 @@
         portrait.height = 800;
         el.appendChild(portrait);
       } else {
-        el.hidden = !TNT.showPlaceholderBlocks;
+        el.hidden = true;
       }
-    });
-    var protection = document.getElementById('protection-copy');
-    if (protection && !protection.dataset.ready) {
-      var bits = [];
-      if (TNT.showPtsLine) {
-        bits.push('<p>' + escapeHtml(TNT.ptsLine) + ' {{VERIFY WITH PTS}}</p>');
-        bits.push('<p>Payments are made to our PTS trust account. {{VERIFY WITH PTS}}</p>');
-      }
-      if (bits.length) protection.innerHTML = bits.join('');
-      protection.dataset.ready = '1';
-    }
-    document.querySelectorAll('[data-payment-note]').forEach(function (el) {
-      if (TNT.showPtsLine) el.textContent = 'Payments are made to our PTS trust account. {{VERIFY WITH PTS}}';
-      else el.textContent = 'How you pay is confirmed in your quote. A trust-account claim is not published while that detail is still being checked.';
-    });
-    document.querySelectorAll('[data-flag-trust-note]').forEach(function (el) {
-      if (TNT.showPtsLine) {
-        el.hidden = false;
-        el.textContent = 'Payments are made to our PTS trust account.';
-      } else el.remove();
-    });
-    document.querySelectorAll('[data-why-protect]').forEach(function (el) {
-      if (TNT.showPtsLine) {
-        el.hidden = false;
-        el.textContent = TNT.ptsLine + ' {{VERIFY WITH PTS}}';
-      } else el.remove();
     });
   }
 
