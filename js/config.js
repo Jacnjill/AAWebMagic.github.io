@@ -59,7 +59,7 @@ const TNT = {
   instalmentPublicLine: 'Spread the cost with a deposit and instalments',
   askForQuote: 'Ask for a current quote',
   /* Shown only when showPtsLine is true. */
-  ptsLine: 'Trip N Travel is a member of Protected Trust Services (member 6393). Each package is ATOL-protected by the tour operator named on it.',
+  ptsLine: 'Trip N Travel is a member of Protected Trust Services (member 6393). Flight-inclusive packages are ATOL-protected by the tour operator named on your quote.',
   /* The AI-assistant sentence stays off the public pages until this is true. */
   showAiDisclosure: true,
   aiDisclosure: "Sophie is our AI travel assistant on WhatsApp. A travel adviser can take over whenever you like.",

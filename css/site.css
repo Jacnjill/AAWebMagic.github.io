@@ -1199,6 +1199,7 @@ body.qr-modal-open { overflow: hidden; }
 .deal-page h1 { overflow-wrap: anywhere; }
 .deal-detail-top { margin: 0 0 0.6rem; }
 .deal-detail-back { color: var(--accent); font-weight: 700; }
+[data-deal-title] { margin-bottom: 1.5rem; }
 .deal-detail-wrap > .deal-card-skeleton { max-width: 40rem; }
 .deal-detail {
   display: grid;

@@ -19,8 +19,7 @@
     }).join('').toUpperCase();
   }
 
-  function buildLead(data, reference, pageUrl, source) {
-    var name = splitName(data.fullName);
+  function holidaySummary(data, reference) {
     var destination = data.destination === 'Other' ? data.destinationOther.trim() : data.destination;
     var airport = data.airport === 'Other' ? data.airportOther.trim() : data.airport;
     var when = data.when + (data.flexible ? ' (flexible)' : '');
@@ -35,26 +34,29 @@
       data.flightOnly ? 'Flights only' : 'Board basis: ' + data.board,
       data.message.trim()
     ];
+    return lines.filter(Boolean).join('\n');
+  }
+
+  function buildLead(data, pageUrl, source) {
+    var name = splitName(data.fullName);
     var body = {
       firstname: name.firstname,
       phone: data.phone.trim(),
       tnt_destination: ['Spain', 'Turkey', 'Greece', 'Not sure'].includes(data.destination)
         ? data.destination : 'Other',
-      when: when,
-      message: lines.filter(Boolean).join('\n').slice(0, 2000),
       whatsapp_marketing_consent: !!data.tnt_marketing_consent,
       page_url: pageUrl,
       source: source,
       company_website: data.company_website || ''
     };
-    if (body.tnt_destination === 'Other') body.destinationOther = destination;
+    if (data.flightOnly) body.flightOnly = true;
     if (name.lastname) body.lastname = name.lastname;
     if (data.email.trim()) body.email = data.email.trim();
     return body;
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { splitName, referenceNumber, buildLead };
+    module.exports = { splitName, referenceNumber, holidaySummary, buildLead };
     return;
   }
 
@@ -64,14 +66,20 @@
     return !!(TNT.hubspotEnabled && TNTLogic.isRealId(endpoint));
   }
 
-  function confirmEnquiry(form, lead) {
+  function confirmEnquiry(form, summary, lead) {
     var panel = document.querySelector('[data-confirmation]');
-    var lines = lead.message.split('\n');
+    var lines = summary.split('\n');
     var reference = lines.shift();
+    panel.querySelector('[data-saved-destination]').textContent = lead.tnt_destination;
     panel.querySelector('[data-reference]').textContent = reference;
     panel.querySelector('[data-summary]').textContent = lines.join('\n');
+    // Also omit contact details repeated in the visitor's notes.
+    var shared = summary;
+    [lead.phone, lead.email].forEach(function (value) {
+      if (value) shared = shared.split(value).join('');
+    });
     panel.querySelector('[data-reference-link]').href = TNTLogic.waHref(TNT.whatsapp,
-      'Hello Sophie, please help me with my enquiry ' + reference + '.');
+      'Hello Sophie, please help me with this holiday.\n' + shared);
     form.hidden = true;
     panel.hidden = false;
     panel.focus();
@@ -79,7 +87,7 @@
 
   async function submitLead(opts) {
     if (opts.lead && window.TNT_STUB_LEAD_SUBMIT === true) {
-      confirmEnquiry(opts.form, opts.lead);
+      confirmEnquiry(opts.form, opts.summary, opts.lead);
       return;
     }
     var sent = false;
@@ -99,7 +107,7 @@
       }
     }
     if (sent) {
-      confirmEnquiry(opts.form, opts.lead);
+      confirmEnquiry(opts.form, opts.summary, opts.lead);
     } else if (tried) {
       openWhatsApp(opts.message);
       status(opts.status, 'We could not send the form. WhatsApp should open with your message. Please press send there.');
@@ -132,13 +140,14 @@
       ].join('\n');
     } else if (kind === 'enquiry') {
       var data = Object.fromEntries(new FormData(form));
-      lead = buildLead(data, referenceNumber(), location.href, form.id || 'website-enquiry');
+      var summary = holidaySummary(data, referenceNumber());
+      lead = buildLead(data, location.href, form.id || 'website-enquiry');
       message = [
         TNTLogic.sourcePhrase('W-ENQUIRY-FORM'),
         'Name: ' + data.fullName.trim(),
         'Phone: ' + lead.phone,
         lead.email ? 'Email: ' + lead.email : '',
-        lead.message,
+        summary,
         'Holiday offers by WhatsApp: ' + (lead.whatsapp_marketing_consent ? 'yes' : 'no')
       ].filter(Boolean).join('\n');
     } else if (kind === 'umrah') {
@@ -154,7 +163,7 @@
     if (button.disabled) return;
     button.disabled = true;
     try {
-      await submitLead({ form: form, message: message, lead: lead, status: box, tripType: kind });
+      await submitLead({ form: form, message: message, lead: lead, summary: summary, status: box, tripType: kind });
     } finally {
       button.disabled = false;
     }

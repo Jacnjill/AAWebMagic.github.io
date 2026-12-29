@@ -55,7 +55,18 @@
     showMessage('Holiday not found',
       'We could not find that holiday. It may have sold out, or the offer may have ended. See all our current holidays, or message us on WhatsApp and we will send you similar options.',
       'deal-not-found');
-    if (id && !ref && typeof window.TNTLegacyDealDetail === 'function') window.TNTLegacyDealDetail();
+  }
+
+  async function resolveMissingDeal() {
+    if (id && !ref && window.TNTLegacyDealDetail) {
+      if (heading) heading.textContent = 'Holiday details';
+      root.replaceChildren(el('p', '', 'Looking up this holiday…'));
+      if (await window.TNTLegacyDealDetail(id)) {
+        settle([]);
+        return;
+      }
+    }
+    showNotFound();
   }
 
   function fact(list, label, value) {
@@ -138,7 +149,7 @@
     configUrl: TNT.dealsFeedUrl
   });
   if (resolved.mode === 'disabled' || !resolved.url) {
-    showNotFound();
+    resolveMissingDeal().catch(() => showMessage('Holiday details', LOAD_FAILED, 'deal-load-failed'));
     return;
   }
 
@@ -154,7 +165,7 @@
       clearTimeout(slow);
       const card = feed.findDeal(payload, { ref: ref, id: id });
       if (card) render(card);
-      else showNotFound();
+      else return resolveMissingDeal();
     })
     .catch(() => {
       done = true;

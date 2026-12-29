@@ -198,7 +198,7 @@ const packageScript = textOf(path.join(root, 'js/website-packages.js'));
 assert.ok(!packageScript.includes('innerHTML'), 'CMS content must render as text');
 const dealsFeedScript = textOf(path.join(root, 'js/deals-feed.js'));
 assert.ok(!dealsFeedScript.includes('innerHTML'), 'deals feed content must render as text');
-assert.ok(packageScript.includes('loadCmsPackages'), 'marketing feed falls back to the existing package cards');
+assert.ok(packageScript.includes('loadCmsPackages'), 'legacy package lookup remains available for old detail links');
 assert.ok(textOf(path.join(root, 'js/config.js')).includes("dealsFeedUrl: 'https://admin.tripntravel.co.uk/.netlify/functions/marketing-packages?public=1'"));
 assert.ok(!indexHtml.includes('how Raja started the agency'), 'the Raja placeholder paragraph must be gone');
 assert.ok(!fs.existsSync(path.join(root, 'js/calculator.js')), 'calculator.js should be removed');

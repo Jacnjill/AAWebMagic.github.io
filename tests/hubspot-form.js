@@ -179,7 +179,7 @@ async function main() {
       if (hubspotUrl.test(captured.url)) fail('submission still used HubSpot');
       const payload = JSON.parse(captured.body);
       const keys = Object.keys(payload);
-      const wanted = ['firstname', 'lastname', 'phone', 'email', 'tnt_destination', 'when', 'message', 'whatsapp_marketing_consent', 'page_url', 'source', 'company_website'];
+      const wanted = ['firstname', 'lastname', 'phone', 'email', 'tnt_destination', 'whatsapp_marketing_consent', 'page_url', 'source', 'company_website'];
       if (keys.sort().join(',') !== wanted.sort().join(',')) fail('JSON keys were ' + keys.join(','));
       if (payload.firstname !== 'Raja' || payload.lastname !== 'Ali') fail('name fields were not sent');
       if (payload.phone !== '07700900123') fail('phone was not sent');
@@ -196,10 +196,10 @@ async function main() {
     const logs = await accepted.evaluate(() => window.__logs || []);
     if (logs.some((line) => line.includes('07700900123') || line.includes('raja@example.com'))) fail('personal data was logged');
     const okStatus = await accepted.locator('[data-confirmation]').innerText();
-    if (!okStatus.includes('Your enquiry has been sent')) fail('success state missing: ' + okStatus);
+    if (!okStatus.includes('Your callback request has been sent')) fail('success state missing: ' + okStatus);
     const openedOnSuccess = await accepted.evaluate(() => window.__opened || 0);
     if (openedOnSuccess !== 0) fail('the form opened a message after the enquiry was sent');
-    if (captured && !JSON.parse(captured.body).message.includes('Departure airport: Bristol')) fail('missing airport');
+    if (!okStatus.includes('Departure airport: Bristol')) fail('missing airport');
     await accepted.close();
 
     const unticked = await browser.newPage();
@@ -285,6 +285,9 @@ async function main() {
     if (stubPosts || !(await panel.isVisible()) || await linked.isVisible('[data-form="enquiry"]')) fail('stub submission failed');
     if (!/^TNT-ENQ-[A-Z0-9]+$/.test(ref) || !(await panel.locator('a').getAttribute('href')).includes(ref)) fail('reference missing');
     if (!(await panel.innerText()).includes('Child ages: 4, 9')) fail('child ages missing');
+    const text = new URL(await panel.locator("a").getAttribute("href")).searchParams.get("text");
+    const summary = await panel.locator("[data-summary]").textContent();
+    if (!text.includes(ref + "\n" + summary) || /07700900123|raja@example.com/.test(text)) fail("incorrect WhatsApp summary");
     await linked.close();
   } finally {
     await browser.close();
