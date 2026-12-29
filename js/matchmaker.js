@@ -94,6 +94,7 @@
     ensure();
     lastTrigger = trigger || document.activeElement;
     if (preset) state.tripType = preset;
+    if (trigger && trigger.dataset.destination) state.destination = trigger.dataset.destination;
     step = 0;
     TNTConsent.event('quiz_start', { page: location.pathname, preset: preset || '' });
     TNTConsent.event('quiz_step', { step: 1, name: STEPS[0] });

@@ -24,10 +24,10 @@
     self_catering: 'Self catering'
   };
   var TURKEY_PLACES = ['turkey', 'antalya', 'alanya', 'bodrum', 'dalaman', 'oludeniz',
-    'ölüdeniz', 'ozdere', 'özdere', 'altinkum', 'marmaris', 'istanbul', 'izmir', 'fethiye', 'side', 'belek', 'kemer'];
+    'ölüdeniz', 'ozdere', 'özdere', 'altinkum', 'marmaris', 'istanbul', 'izmir', 'fethiye', 'side', 'belek', 'kemer', 'lara', 'konakli', 'kiris'];
   var SPAIN_PLACES = ['spain', 'costa del sol', 'majorca', 'mallorca', 'tenerife', 'gran canaria',
-    'lanzarote', 'ibiza', 'barcelona', 'madrid', 'valencia', 'alicante'];
-  var GREECE_PLACES = ['greece', 'rhodes', 'santorini', 'crete', 'corfu', 'kos', 'zakynthos', 'zante', 'athens', 'mykonos'];
+    'lanzarote', 'ibiza', 'barcelona', 'madrid', 'valencia', 'alicante', 'fuerteventura', 'nuevo horizonte', 'esquinzo'];
+  var GREECE_PLACES = ['greece', 'rhodes', 'santorini', 'crete', 'corfu', 'kos', 'zakynthos', 'zante', 'athens', 'mykonos', 'ixia', 'ialyssos', 'laganas'];
   var EGYPT_PLACES = ['egypt', 'hurghada', 'sharm el sheikh', 'marsa alam', 'makadi', 'el gouna', 'luxor'];
   /* Inclusions are only shown when the feed copy states them in so many words. */
   var INCLUSIONS = [
@@ -381,10 +381,11 @@
     if (!destinationKey) return true;
     var places = placeList(destinationKey);
     var name = destinationKey.replace(/-packages$/, '').replace(/-/g, ' ');
-    if (card.country && card.country.toLowerCase() === name) return true;
+    if (card.country) return card.country.toLowerCase() === name;
     var hay = (card.destination + ' ' + card.hotel).toLowerCase();
     if (!places) return hay.indexOf(name) !== -1;
-    return places.some(function (place) { return hay.indexOf(place) !== -1; });
+    var words = ' ' + hay.replace(/[^a-z0-9öüışçğ]+/g, ' ') + ' ';
+    return places.some(function (place) { return words.indexOf(' ' + place + ' ') !== -1; });
   }
 
   function filterCards(cards, options) {

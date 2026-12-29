@@ -134,6 +134,19 @@ const turkey = feed.filterCards(cards, { destination: 'turkey-packages' });
 assert.ok(turkey.every((card) => /antalya|alanya/i.test(card.destination)));
 assert.strictEqual(feed.filterCards(cards, { destination: 'greece-packages' }).length, 1);
 
+// An explicit country takes priority over place names in hotel titles.
+const resortCards = [
+  { country: 'Spain', destination: 'Fuerteventura', hotel: 'Lara' },
+  { destination: 'Ialyssos', hotel: 'Seaside' },
+  { destination: 'Kiris / Kemer' },
+  { destination: 'Hurghada' },
+  { destination: 'Playa de Esquinzo' }
+];
+for (const [key, indices] of Object.entries({ spain: [0, 4], greece: [1], turkey: [2], egypt: [3] })) {
+  assert.deepStrictEqual(feed.filterCards(resortCards, { destination: key + '-packages' }),
+    indices.map(i => resortCards[i]));
+}
+
 const carouselOnly = feed.selectPublicCards([{
   status: 'approved',
   publish_website: true,
@@ -345,7 +358,7 @@ console.log('deals feed tests passed');
   assert.ok(decodeURIComponent(feed.whatsappHref(found).split('text=')[1]).endsWith('Ref: TNT-ES-ELBA-0306'));
   for (const card of liveCards) {
     const text = [card.datesLabel, card.priceSummary, card.basisLabel, card.priceCheckedLabel, card.expiresLabel, feed.whatsappText(card)].join(' ');
-    assert.ok(!/[‒–—―]/.test(text), 'customer copy has no dashes');
+    assert.ok(!/[‒\u2013\u2014―]/.test(text), 'customer copy has no dashes');
   }
 
   // Filter options come from the feed.
@@ -383,7 +396,7 @@ console.log('deals feed tests passed');
   const detail = fs.readFileSync(path.join(root, 'js/deal-detail.js'), 'utf8');
   for (const source of [renderer, detail]) {
     assert.ok(!source.includes('innerHTML'), 'feed content renders as text');
-    assert.ok(!/[‒–—―]/.test(source), 'no dashes in renderer copy');
+    assert.ok(!/[‒\u2013\u2014―]/.test(source), 'no dashes in renderer copy');
     assert.ok(source.includes("Our latest deals are taking a moment to load. Message us on WhatsApp and we will send you today's options straight away."));
   }
   assert.ok(renderer.includes('MAX_SKELETONS = 3'));

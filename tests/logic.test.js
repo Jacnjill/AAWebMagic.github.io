@@ -56,7 +56,7 @@ const faith = L.buildQuoteMessage({
   adults: 2,
   children: 1,
   ages: ['7'],
-  budget: '£400–£700',
+  budget: '£400\u2013£700',
   extras: ['Halal food', 'Private pool'],
   flightOnly: false
 }, { source: 'instagram', campaign: 'ramadan' });
@@ -66,7 +66,7 @@ assert.ok(faith.includes('Destination: Turkey'));
 assert.ok(faith.includes('When: June 2027 (flexible)'));
 assert.ok(faith.includes('From: Manchester'));
 assert.ok(faith.includes('Travellers: 2 adults, 1 child aged 7'));
-assert.ok(faith.includes('Budget: £400–£700'));
+assert.ok(faith.includes('Budget: £400\u2013£700'));
 assert.ok(faith.includes('Extras: Halal food, Private pool'));
 assert.ok(!/Ref:|instagram|ramadan/.test(faith));
 assert.ok(!faith.includes('A travel adviser will reply to you'));
@@ -140,7 +140,7 @@ assert.strictEqual(
 );
 /* Personal details and prices are never used, even if passed in */
 const leaky = L.buildSelectionMessage({
-  destination: 'Turkey', email: 'a@b.co', phone: '07700900123', name: 'Sam', budget: '£400–£700', message: 'secret'
+  destination: 'Turkey', email: 'a@b.co', phone: '07700900123', name: 'Sam', budget: '£400\u2013£700', message: 'secret'
 });
 assert.ok(!/@|07700|Sam|£|secret/.test(leaky));
 

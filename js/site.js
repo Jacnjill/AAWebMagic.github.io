@@ -419,6 +419,10 @@
     initTracking();
     initWaFresh();
     initQr();
+    var protection = document.querySelector('[data-package-protection]');
+    if (protection) {
+      protection.textContent = 'Flight-inclusive packages are ATOL-protected by the tour operator named on your quote. You receive an ATOL certificate once you book.';
+    }
     initSchema();
     loadProof();
   }

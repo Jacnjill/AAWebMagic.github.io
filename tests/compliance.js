@@ -103,7 +103,7 @@ assert.ok(inquiry.includes('rel="canonical" href="https://tripntravel.co.uk/enqu
 
 for (const name of ['privacy.html', 'cookies.html', 'terms.html', 'complaints.html']) {
   const text = textOf(path.join(root, name));
-  assert.ok(!text.includes('DRAFT — requires review before publishing'), name + ' still shows the draft banner');
+  assert.ok(!text.includes('DRAFT \u2014 requires review before publishing'), name + ' still shows the draft banner');
   const titles = [
     ...text.matchAll(/<title>([^<]*)<\/title>/g),
     ...text.matchAll(/<meta property="og:title" content="([^"]*)"/g),
