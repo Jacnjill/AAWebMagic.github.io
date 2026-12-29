@@ -158,7 +158,12 @@ const longTitle = feed.selectPublicCards([{
   price_pp_gbp: 700,
   expires_at: '2027-12-31T00:00:00.000Z'
 }], now);
-assert.ok(longTitle[0].title.split(' ').length <= 6);
+assert.strictEqual(longTitle[0].title, 'Very Long Boutique Palace Resort And Spa Hotel 5 star');
+assert.ok(longTitle[0].title.endsWith(' 5 star'), 'long hotel names keep the full star rating');
+for (const stars of [3, 4, 5, '5']) {
+  const result = feed.selectPublicCards([{ ...mixed.packages[2], hotel_name: 'Jasmine Palace Resort & Spa', star_rating: stars }], now);
+  assert.ok(result[0].title.endsWith(' ' + stars + ' star'));
+}
 
 const root = path.join(__dirname, '..');
 const renderer = fs.readFileSync(path.join(root, 'js/website-packages.js'), 'utf8');
