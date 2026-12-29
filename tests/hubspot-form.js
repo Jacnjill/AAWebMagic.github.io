@@ -179,8 +179,17 @@ async function main() {
       if (hubspotUrl.test(captured.url)) fail('submission still used HubSpot');
       const payload = JSON.parse(captured.body);
       const keys = Object.keys(payload);
-      const wanted = ['firstname', 'lastname', 'phone', 'email', 'tnt_destination', 'whatsapp_marketing_consent', 'page_url', 'source', 'company_website'];
+      const wanted = ['firstname', 'lastname', 'phone', 'email', 'tnt_destination', 'whatsapp_marketing_consent', 'page_url', 'source', 'company_website',
+        'destination', 'airport', 'when', 'flexible', 'adults', 'children', 'ages', 'budgetAmount', 'budgetBasis', 'board', 'flightOnly', 'notes', 'reference'];
       if (keys.sort().join(',') !== wanted.sort().join(',')) fail('JSON keys were ' + keys.join(','));
+      const trip = { destination: 'Spain', airport: 'Bristol', when: '2030-06-01', flexible: false, adults: 2, children: 0, ages: '',
+        budgetAmount: 800, budgetBasis: 'per_person', board: 'Any', flightOnly: false, notes: '' };
+      for (const [key, value] of Object.entries(trip)) {
+        if (payload[key] !== value) fail(key + ' was ' + JSON.stringify(payload[key]));
+      }
+      if (!/^TNT-ENQ-[A-Z0-9]{8}$/.test(payload.reference)) fail('reference was ' + payload.reference);
+      const shownRef = await accepted.locator('[data-confirmation] [data-reference]').textContent();
+      if (shownRef !== payload.reference) fail('the reference on screen does not match the one sent');
       if (payload.firstname !== 'Raja' || payload.lastname !== 'Ali') fail('name fields were not sent');
       if (payload.phone !== '07700900123') fail('phone was not sent');
       if (payload.email !== 'raja@example.com') fail('email was not sent');

@@ -186,6 +186,137 @@
     }).map(function (rule) { return rule.label; });
   }
 
+  /* Booking facts for the detail page. A value is shown only when a public feed field or a
+     labelled line in the customer summary states it. Otherwise the page says "Confirmed at quote".
+     Supplier names are stripped, and cost or margin fields are never read. */
+  var CONFIRMED_AT_QUOTE = 'Confirmed at quote';
+  var AVAILABILITY_NOTE = 'Availability and the final price are confirmed when we quote. Nothing is booked until you agree.';
+
+  function summaryText(row) {
+    return [str(pick(row, 'customer_summary', 'customerSummary')), str(pick(row, 'customer_headline', 'customerHeadline'))].join('. ');
+  }
+
+  // "Room type: Sea view double." in the summary -> "Sea view double".
+  function labelled(row, labels) {
+    var text = summaryText(row);
+    for (var i = 0; i < labels.length; i++) {
+      // A full stop between digits is a decimal point (£49.99), not the end of the line.
+      var match = new RegExp('(?:^|[.;!?]\\s*)' + labels[i] + '\\s*:\\s*((?:[^.;!?]|\\.(?=\\d))+)', 'i').exec(text);
+      if (match && str(match[1])) return str(match[1]);
+    }
+    return '';
+  }
+
+  /* A booking fact is shown only when it is a real, confirmed customer detail.
+     Values that mention cost, margin, commission or other trade internals are dropped
+     whole (never trimmed), as are supplier and finance terms and placeholders such as TBC. */
+  var INTERNAL_WORDS = /\b(?:costs?|costing|margins?|commissions?|net\s+rates?|nett?|mark\s*-?\s*ups?|profits?|wholesale|trade\s+(?:price|rate)s?|suppliers?|source\s*(?:_|\s)?refs?|agent\s+(?:price|rate|fee)s?|floor\s+(?:price|rate)s?)\b/i;
+  var PLACEHOLDER = /^(?:tbc|tba|tbd|to\s+be\s+(?:confirmed|advised|announced|decided)|n\s*\/?\s*a|none|unknown|pending|various|varies|see\s+(?:below|above)|on\s+request|ask|yes|no|true|false|x+|[-?.*]+)$/i;
+  var PLACEHOLDER_WORD = /\b(?:tbc|tba|tbd|to\s+be\s+(?:confirmed|advised|announced)|unconfirmed|not\s+yet\s+(?:known|confirmed))\b/i;
+  var INCLUDED_ONLY = /^(?:(?:is|are)\s+)?(?:not\s+)?included$/i;
+
+  function hasBannedTerm(text) {
+    return SUPPLIER_PARTS.concat(FINANCE_PARTS).some(function (parts) {
+      return termPattern(parts).test(text);
+    });
+  }
+
+  // opts.allowIncluded: "Included" is a real answer for bags and transfers only.
+  // opts.require: a pattern the value must contain, such as a clock time or an amount.
+  function factValue(value, opts) {
+    opts = opts || {};
+    var text = stripDashes(value).replace(/^,|,$/g, '').trim();
+    if (!text) return '';
+    if (INTERNAL_WORDS.test(text) || hasBannedTerm(text)) return '';
+    if (PLACEHOLDER.test(text) || PLACEHOLDER_WORD.test(text)) return '';
+    if (INCLUDED_ONLY.test(text) && !opts.allowIncluded) return '';
+    if (opts.require && !opts.require.test(text)) return '';
+    return text;
+  }
+
+  function feedText(row, keys, opts) {
+    var value = first(row, keys);
+    return value == null || typeof value === 'object' || typeof value === 'boolean' ? '' : factValue(value, opts);
+  }
+
+  function flagValue(row, keys) {
+    var value = first(row, keys);
+    if (value === true || value === 'true') return 'Included';
+    if (value === false || value === 'false') return 'Not included';
+    return typeof value === 'string' ? factValue(value, { allowIncluded: true }) : '';
+  }
+
+  var INCLUDED = { allowIncluded: true };
+  var CLOCK_TIME = /\b(?:[01]?\d|2[0-3])[:.][0-5]\d\b|\b(?:1[0-2]|0?[1-9])\s?(?:am|pm)\b/i;
+  var AMOUNT = /£\s?\d|\b\d+(?:[.,]\d+)?\s?(?:gbp|pounds?)\b/i;
+  var HAS_DIGIT = /\d/;
+
+  function bagsFact(row) {
+    var fromFeed = feedText(row, ['baggage', 'baggage_allowance', 'baggageAllowance', 'bags', 'luggage'], INCLUDED);
+    if (fromFeed) return fromFeed;
+    var fromLabel = factValue(labelled(row, ['Bags', 'Baggage', 'Luggage']), INCLUDED);
+    if (fromLabel) return fromLabel;
+    var sentences = summaryText(row).split(/[.!?;]+/);
+    for (var i = 0; i < sentences.length; i++) {
+      var sentence = sentences[i];
+      if (/\bnot\s+included\b|\bexcluded\b/i.test(sentence)) continue;
+      var weight = /\b(\d{1,2})\s?kg\s+(?:hold|checked)\s+(?:luggage|bags?|baggage)\s+(?:is\s+|are\s+)?included\b/i.exec(sentence);
+      if (weight) return weight[1] + 'kg hold luggage included';
+      if (INCLUSIONS[2].pattern.test(sentence)) return 'Hold luggage included';
+    }
+    return '';
+  }
+
+  function transfersFact(row) {
+    var fromFeed = flagValue(row, ['transfers_included', 'transfersIncluded', 'transfers']);
+    if (fromFeed) return fromFeed;
+    var fromLabel = factValue(labelled(row, ['Transfers']), INCLUDED);
+    if (fromLabel) return fromLabel;
+    return inclusionsFor(row).indexOf('Transfers included') !== -1 ? 'Included' : '';
+  }
+
+  // Only an actual clock time counts. "Flights: Included" is not a flight time.
+  function flightTimesFact(row) {
+    var timed = { require: CLOCK_TIME };
+    var joined = feedText(row, ['flight_times', 'flightTimes'], timed);
+    if (joined) return joined;
+    var out = feedText(row, ['outbound_flight_time', 'outboundFlightTime'], timed);
+    var back = feedText(row, ['return_flight_time', 'returnFlightTime'], timed);
+    if (out && back) return 'Out ' + out + ', back ' + back;
+    if (out) return 'Out ' + out;
+    if (back) return 'Back ' + back;
+    return factValue(labelled(row, ['Flight times', 'Flights']), timed);
+  }
+
+  function depositFact(row) {
+    var perPerson = formatMoney(first(row, ['deposit_pp_gbp', 'depositPpGbp']));
+    if (perPerson) return perPerson + ' pp';
+    var total = formatMoney(first(row, ['deposit_gbp', 'depositGbp']));
+    if (total) return total;
+    return factValue(labelled(row, ['Deposit']), { require: AMOUNT });
+  }
+
+  function balanceFact(row) {
+    var day = formatDepartDay(first(row, ['balance_due_date', 'balanceDueDate']));
+    if (day) return day;
+    return factValue(labelled(row, ['Balance due date', 'Balance due', 'Balance date']), { require: HAS_DIGIT });
+  }
+
+  function bookingFacts(row) {
+    row = row || {};
+    return [
+      { label: 'Room type', value: feedText(row, ['room_type', 'roomType']) || factValue(labelled(row, ['Room type', 'Room'])) },
+      { label: 'Bags', value: bagsFact(row) },
+      { label: 'Transfers', value: transfersFact(row) },
+      { label: 'Flight times', value: flightTimesFact(row) },
+      { label: 'Airline', value: feedText(row, ['airline', 'airline_name', 'airlineName']) || factValue(labelled(row, ['Airline'])) },
+      { label: 'Deposit', value: depositFact(row) },
+      { label: 'Balance due', value: balanceFact(row) }
+    ].map(function (fact) {
+      return { label: fact.label, value: fact.value, confirmed: !!fact.value, shown: fact.value || CONFIRMED_AT_QUOTE };
+    });
+  }
+
   function detailHref(card) {
     if (card && card.dealRef) return DETAIL_PATH + '?ref=' + encodeURIComponent(card.dealRef);
     if (card && card.slug) return DETAIL_PATH + '?id=' + encodeURIComponent(card.slug);
@@ -331,6 +462,7 @@
       pricePerNight: pricePerNight,
       pricePerNightLabel: pricePerNight ? 'From £' + pricePerNight + ' pp/night' : '',
       inclusions: inclusionsFor(row),
+      bookingFacts: bookingFacts(row),
       heroImageUrl: heroUrl(row),
       atolSmallPrint: atolPrint(row),
       approvedAt: pick(row, 'approved_at', 'approvedAt') || '',
@@ -447,15 +579,50 @@
     }).sort(function (a, b) { return a.localeCompare(b, 'en-GB'); });
   }
 
+  /* Per-person price bands. Only bands that hold at least one shown deal are offered. */
+  var PRICE_BANDS = [[0, 500], [500, 750], [750, 1000], [1000, 1500], [1500, 0]];
+
+  function priceBandLabel(min, max) {
+    if (!min) return 'Under ' + formatMoney(max) + ' pp';
+    if (!max) return formatMoney(min) + ' pp and over';
+    return formatMoney(min) + ' to ' + formatMoney(max - 1) + ' pp';
+  }
+
+  function parsePriceBand(value) {
+    var match = /^(\d+)-(\d*)$/.exec(str(value));
+    if (!match) return null;
+    return { min: Number(match[1]), max: match[2] ? Number(match[2]) : 0 };
+  }
+
+  function inPriceBand(card, band) {
+    var price = Number(card.priceValue);
+    return price >= band.min && (!band.max || price < band.max);
+  }
+
   // Filter choices built from the cards on the page, so only real options are offered.
   function filterOptions(cards) {
     cards = cards || [];
     var months = uniqueSorted(cards.map(function (card) { return card.departureMonth; }));
+    var prices = PRICE_BANDS.map(function (pair) {
+      return { value: pair[0] + '-' + (pair[1] || ''), label: priceBandLabel(pair[0], pair[1]) };
+    }).filter(function (option) {
+      var band = parsePriceBand(option.value);
+      return cards.some(function (card) { return inPriceBand(card, band); });
+    });
     return {
       countries: uniqueSorted(cards.map(function (card) { return card.country; })),
       airports: uniqueSorted(cards.map(function (card) { return card.airport; })),
-      months: months.map(function (key) { return { value: key, label: monthLabel(key) }; })
+      months: months.map(function (key) { return { value: key, label: monthLabel(key) }; }),
+      prices: prices,
+      boards: uniqueSorted(cards.map(function (card) { return card.board; }))
     };
+  }
+
+  // Lowest current per-person price among public deals, or null when the feed has none.
+  function lowestPrice(cards) {
+    var values = (cards || []).map(function (card) { return Number(card.priceValue); })
+      .filter(function (value) { return isFinite(value) && value > 0; });
+    return values.length ? Math.min.apply(null, values) : null;
   }
 
   function dateValue(card) {
@@ -472,11 +639,15 @@
     var country = normaliseCountry(options.country);
     var airport = str(options.airport);
     var month = str(options.month);
+    var board = str(options.board);
+    var band = parsePriceBand(options.price);
     var sort = normaliseSort(options.sort);
     var list = (cards || []).filter(function (card) {
       if (country && !matchesDestination(card, country + '-packages')) return false;
       if (airport && card.airport !== airport) return false;
       if (month && card.departureMonth !== month) return false;
+      if (board && card.board !== board) return false;
+      if (band && !inPriceBand(card, band)) return false;
       return true;
     });
     var byPrice = function (a, b) { return a.priceValue - b.priceValue; };
@@ -490,7 +661,8 @@
 
   function hasActiveFilters(options) {
     options = options || {};
-    return Boolean(str(options.country) || str(options.airport) || str(options.month));
+    return Boolean(str(options.country) || str(options.airport) || str(options.month)
+      || str(options.board) || parsePriceBand(options.price));
   }
 
   function resultCountLabel(shown, total) {
@@ -575,9 +747,13 @@
     monthLabel: monthLabel,
     normaliseDestination: normaliseDestination,
     inclusionsFor: inclusionsFor,
+    bookingFacts: bookingFacts,
+    CONFIRMED_AT_QUOTE: CONFIRMED_AT_QUOTE,
+    AVAILABILITY_NOTE: AVAILABILITY_NOTE,
     detailHref: detailHref,
     findDeal: findDeal,
     filterOptions: filterOptions,
+    lowestPrice: lowestPrice,
     applyFilters: applyFilters,
     hasActiveFilters: hasActiveFilters,
     resultCountLabel: resultCountLabel,

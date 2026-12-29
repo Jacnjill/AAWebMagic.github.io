@@ -39,24 +39,24 @@
 
 [[redirects]]
   from = "/adventure"
-  to = "/packages.html"
+  to = "/packages.html?from=adventure"
   status = 301
   force = true
 
 [[redirects]]
   from = "/adventure.html"
-  to = "/packages.html"
+  to = "/packages.html?from=adventure"
   status = 301
   force = true
 
 [[redirects]]
   from = "/romantic-escapes"
-  to = "/packages.html"
+  to = "/packages.html?from=romantic"
   status = 301
   force = true
 
 [[redirects]]
   from = "/romantic-escapes.html"
-  to = "/packages.html"
+  to = "/packages.html?from=romantic"
   status = 301
   force = true

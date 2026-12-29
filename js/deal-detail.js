@@ -125,6 +125,17 @@
     fact(facts, 'Deal reference', card.dealRef);
     body.append(facts);
 
+    /* Each line shows a value only when the feed confirms it; otherwise "Confirmed at quote". */
+    const booking = el('dl', 'deal-detail-facts deal-detail-booking');
+    booking.setAttribute('aria-label', 'Room, flights and payments');
+    (card.bookingFacts || feed.bookingFacts({})).forEach(item => {
+      const row = el('div', 'deal-detail-fact' + (item.confirmed ? '' : ' is-at-quote'));
+      row.append(el('dt', '', item.label), el('dd', '', item.shown));
+      booking.append(row);
+    });
+    body.append(booking);
+    body.append(el('p', 'deal-detail-availability', feed.AVAILABILITY_NOTE));
+
     const actions = el('div', 'deal-detail-actions');
     const enquire = waButton('Enquire on WhatsApp', 'deal-detail', feed.whatsappText(card));
     enquire.href = feed.whatsappHref(card, TNT.whatsapp);

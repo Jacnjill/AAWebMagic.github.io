@@ -99,11 +99,41 @@ test('stub confirmation shares the complete local summary without contact fields
       querySelector: key => key === '[data-confirmation]' ? panel : null }
   });
   const summary = 'TNT-ENQ-12345678\nDestination: Egypt\n' + 'notes '.repeat(350);
-  await window.TNTForms.submitLead({ form: {}, lead: { email: 'jo@example.org', phone: '07700900123', tnt_destination: 'Other' },
+  await window.TNTForms.submitLead({ form: {}, lead: { email: 'jo@example.org', phone: '07700900123', tnt_destination: 'Other',
+    destination: 'Egypt', reference: 'TNT-ENQ-12345678' },
     summary: summary + '07700900123jo@example.org' });
-  assert.equal(fields['[data-saved-destination]'].textContent, 'Other');
+  assert.equal(fields['[data-saved-destination]'].textContent, 'Egypt', 'Egypt is shown as Egypt, not Other');
+  assert.equal(fields['[data-reference]'].textContent, 'TNT-ENQ-12345678', 'the stub still shows the reference');
   assert.equal(posts, 0);
   const text = new URL(fields['[data-reference-link]'].href).searchParams.get('text');
   assert.ok(text.endsWith(summary));
   assert.doesNotMatch(text, /jo@example.org|07700900123/);
+});
+
+test('confirmation only says details were saved when the endpoint returns detailsSaved: true', async () => {
+  async function run(reply) {
+    const fields = {};
+    const panel = { querySelector: key => fields[key] ||= {}, focus() {} };
+    const window = {};
+    vm.runInNewContext(read('js/forms.js'), {
+      window, TNT: { whatsapp: '123', hubspotEnabled: true, leadEndpoint: 'https://example.org/lead' },
+      TNTLogic: { ...require('../js/logic'), isRealId: () => true }, TNTConsent: { lead() {} },
+      fetch: async () => ({ ok: true, json: async () => { if (reply === 'bad') throw new Error('no json'); return reply; } }),
+      document: { addEventListener() {}, querySelectorAll: () => [], querySelector: key => key === '[data-confirmation]' ? panel : null }
+    });
+    await window.TNTForms.submitLead({ form: {}, lead: { phone: '07700900123', destination: 'Egypt', reference: 'TNT-ENQ-ABCD1234' },
+      summary: 'TNT-ENQ-ABCD1234\nDestination: Egypt', message: 'hi' });
+    return fields;
+  }
+  const saved = await run({ ok: true, detailsSaved: true });
+  assert.equal(saved['[data-details-saved]'].hidden, false);
+  assert.equal(saved['[data-details-unsaved]'].hidden, true);
+  assert.equal(saved['[data-saved-destination]'].textContent, 'Egypt');
+  assert.equal(saved['[data-reference]'].textContent, 'TNT-ENQ-ABCD1234');
+  for (const reply of [{ ok: true, detailsSaved: false }, { ok: true }, {}, 'bad', { ok: true, detailsSaved: 'true' }]) {
+    const f = await run(reply);
+    assert.equal(f['[data-details-saved]'].hidden, true, 'no saved claim for ' + JSON.stringify(reply));
+    assert.equal(f['[data-details-unsaved]'].hidden, false);
+    assert.equal(f['[data-reference-copy]'].textContent, 'TNT-ENQ-ABCD1234', 'the reference is still shown');
+  }
 });
