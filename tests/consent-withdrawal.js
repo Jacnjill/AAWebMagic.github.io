@@ -75,6 +75,9 @@ assert.strictEqual(analytics.scripts.length, 0, 'a first Reject all loads nothin
 assert.strictEqual(analytics.expired.length, 0, 'nothing to delete on a first Reject all');
 analytics.choose('accept');
 assert.strictEqual(analytics.scripts.length, 1, 'Accept all loads GA once');
+assert.strictEqual(analytics.stored().marketing, false, 'Accept all leaves marketing off because no marketing tag is installed');
+analytics.choose('save', true, true);
+assert.strictEqual(analytics.stored().marketing, false, 'Save never stores marketing on; the banner has no marketing toggle');
 analytics.choose('save', true, false);
 assert.strictEqual(analytics.window[disableKey], undefined, 'keeping analytics on does not disable GA');
 analytics.choose('save', false, false);

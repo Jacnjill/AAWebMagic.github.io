@@ -398,6 +398,93 @@ console.log('deals feed tests passed');
   assert.strictEqual(feed.resultCountLabel(12, 12), 'Showing 12 of 12 holidays');
   assert.strictEqual(feed.resultCountLabel(1, 1), 'Showing 1 of 1 holiday');
 
+  // Price-range and board filters are built only from the deals shown.
+  assert.deepStrictEqual(options.prices, [
+    { value: '0-500', label: 'Under £500 pp' },
+    { value: '500-750', label: '£500 to £749 pp' }
+  ], 'only bands that hold a shown deal are offered');
+  assert.deepStrictEqual(options.boards, ['All Inclusive']);
+  assert.deepStrictEqual(refs(feed.applyFilters(liveCards, { price: '0-500' })), ['TNT-TR-LIMAK-0223']);
+  assert.deepStrictEqual(refs(feed.applyFilters(liveCards, { price: '500-750', sort: 'price-desc' })),
+    ['TNT-TR-RAMADA-0416', 'TNT-ES-ELBA-0306', 'TNT-EG-JASMINE-0124']);
+  assert.deepStrictEqual(refs(feed.applyFilters(liveCards, { price: '1500-' })), []);
+  assert.deepStrictEqual(refs(feed.applyFilters(liveCards, { price: 'rubbish' })).length, 4, 'an unknown band is ignored');
+  assert.deepStrictEqual(refs(feed.applyFilters(liveCards, { board: 'All Inclusive', country: 'Turkey' })), ['TNT-TR-LIMAK-0223', 'TNT-TR-RAMADA-0416']);
+  assert.deepStrictEqual(feed.applyFilters(liveCards, { board: 'Half board' }), []);
+  assert.strictEqual(feed.hasActiveFilters({ price: '0-500' }), true);
+  assert.strictEqual(feed.hasActiveFilters({ board: 'All Inclusive' }), true);
+  const mixed = feed.filterOptions([...liveCards,
+    ...feed.selectPublicCards([{ ...livePayload.packages[0], deal_ref: 'TNT-ES-HB-0306', board_basis: 'half_board', price_pp_gbp: 1600 }], liveNow)]);
+  assert.deepStrictEqual(mixed.boards, ['All Inclusive', 'Half board']);
+  assert.deepStrictEqual(mixed.prices.map((p) => p.value), ['0-500', '500-750', '1500-']);
+  assert.strictEqual(mixed.prices[2].label, '£1,500 pp and over');
+
+  // Lowest current per-person price for the homepage line. No deals, no price.
+  assert.strictEqual(feed.lowestPrice(liveCards), 434);
+  assert.strictEqual(feed.lowestPrice([]), null);
+  assert.strictEqual(feed.lowestPrice(feed.selectPublicCards({ packages: [] }, liveNow)), null);
+
+  // Booking facts: shown only when the feed or a labelled summary line confirms them.
+  const lines = ['Room type', 'Bags', 'Transfers', 'Flight times', 'Airline', 'Deposit', 'Balance due'];
+  assert.deepStrictEqual(elba.bookingFacts.map((f) => f.label), lines);
+  assert.ok(elba.bookingFacts.every((f) => f.shown === 'Confirmed at quote' && !f.confirmed),
+    'nothing is confirmed by "7 nights All Inclusive from Gatwick, return flights included."');
+  const confirmed = feed.bookingFacts({
+    room_type: 'Double room, sea view', baggage_allowance: '20kg hold bag each', transfers_included: true,
+    outbound_flight_time: '06:15', return_flight_time: '21:40', airline: 'Je' + 't2', deposit_pp_gbp: 75,
+    balance_due_date: '2027-01-20', cost_pp_gbp: 400, margin_pp_gbp: 50, source_ref: 'SUPPLIER-123'
+  });
+  const byLabel = Object.fromEntries(confirmed.map((f) => [f.label, f.shown]));
+  assert.deepStrictEqual(byLabel, {
+    'Room type': 'Double room, sea view',
+    Bags: '20kg hold bag each',
+    Transfers: 'Included',
+    'Flight times': 'Out 06:15, back 21:40',
+    Airline: 'Confirmed at quote',
+    Deposit: '£75 pp',
+    'Balance due': '20 Jan 2027'
+  }, 'supplier names are stripped, so a supplier airline falls back to Confirmed at quote');
+  assert.ok(!JSON.stringify(confirmed).match(/400|50\b|SUPPLIER/), 'cost, margin and source never reach the facts');
+  const fromSummary = Object.fromEntries(feed.bookingFacts({
+    customer_summary: 'Room type: Family room. 23kg hold luggage included. Return transfers included. Airline: Sky Example. Deposit: £50 pp. Balance due: 10 Feb 2027.'
+  }).map((f) => [f.label, f.shown]));
+  assert.strictEqual(fromSummary['Room type'], 'Family room');
+  assert.strictEqual(fromSummary.Bags, '23kg hold luggage included');
+  assert.strictEqual(fromSummary.Transfers, 'Included');
+  assert.strictEqual(fromSummary.Airline, 'Sky Example');
+  assert.strictEqual(fromSummary.Deposit, '£50 pp');
+  assert.strictEqual(fromSummary['Balance due'], '10 Feb 2027');
+  assert.strictEqual(fromSummary['Flight times'], 'Confirmed at quote');
+  const negative = Object.fromEntries(feed.bookingFacts({ customer_summary: 'Transfers not included. Hold luggage not included.' })
+    .map((f) => [f.label, f.shown]));
+  assert.strictEqual(negative.Transfers, 'Confirmed at quote', 'a negative sentence is not read as included');
+  assert.strictEqual(negative.Bags, 'Confirmed at quote');
+  assert.strictEqual(feed.bookingFacts({ transfers_included: false })[2].shown, 'Not included');
+  // Free-text summary values: no commission or internals, no placeholders, no truncated money.
+  const risky = Object.fromEntries(feed.bookingFacts({
+    customer_summary: 'Room: Double, commission £50. Deposit: £49.99 per person. Airline: TBC. Flights: Included. Balance due: TBA.'
+  }).map((f) => [f.label, f.shown]));
+  assert.strictEqual(risky['Room type'], 'Confirmed at quote', 'a value mentioning commission is dropped whole');
+  assert.strictEqual(risky.Deposit, '£49.99 per person', 'pence are kept');
+  assert.strictEqual(risky.Airline, 'Confirmed at quote', 'TBC is not a confirmed airline');
+  assert.strictEqual(risky['Flight times'], 'Confirmed at quote', '"Flights: Included" is not a flight time');
+  assert.strictEqual(risky['Balance due'], 'Confirmed at quote', 'TBA is not a confirmed date');
+  assert.ok(!JSON.stringify(risky).match(/commission|£50\b/i));
+  for (const word of ['cost £400', 'margin £30', 'net rate £410', 'supplier ref 99', 'markup 10%', 'to be confirmed', 'TBC']) {
+    assert.strictEqual(feed.bookingFacts({ room_type: 'Double, ' + word })[0].shown, 'Confirmed at quote', word);
+  }
+  for (const value of ['TBC', 'TBA', 'Included', 'n/a', 'Pending']) {
+    const facts = Object.fromEntries(feed.bookingFacts({ room_type: value, airline: value, flight_times: value }).map((f) => [f.label, f.confirmed]));
+    assert.deepStrictEqual([facts['Room type'], facts.Airline, facts['Flight times']], [false, false, false], value + ' is a placeholder');
+  }
+  const timed = Object.fromEntries(feed.bookingFacts({
+    customer_summary: 'Room: Ground floor double. Flights: Out 07:15, back 19:40. Deposit: £1,299.50 total.'
+  }).map((f) => [f.label, f.shown]));
+  assert.strictEqual(timed['Room type'], 'Ground floor double');
+  assert.strictEqual(timed['Flight times'], 'Out 07:15, back 19:40');
+  assert.strictEqual(timed.Deposit, '£1,299.50 total');
+  assert.strictEqual(feed.AVAILABILITY_NOTE, 'Availability and the final price are confirmed when we quote. Nothing is booked until you agree.');
+
   // Renderers: skeleton cap, slow-load message, filter bar and detail page.
   const detail = fs.readFileSync(path.join(root, 'js/deal-detail.js'), 'utf8');
   for (const source of [renderer, detail]) {

@@ -290,8 +290,8 @@
         ? '<p><button type="button" class="linkish" id="mm-email-toggle">Prefer email?</button></p>' +
           '<form id="mm-email" hidden>' +
           '<p>What happens next: this goes to our form tool without the marketing tick. Nothing is booked.</p>' +
-          '<label>Name <input name="name" required></label>' +
-          '<label>Email <input name="email" type="email" required></label>' +
+          '<label>Name <span class="req">(required)</span> <input name="name" required></label>' +
+          '<label>Email <span class="req">(required)</span> <input name="email" type="email" required></label>' +
           '<label class="choice"><input type="checkbox" name="offersEmail"> I\'d like to receive holiday offers by email. I can unsubscribe at any time.</label>' +
           '<p><a href="/privacy.html">Read the privacy policy</a></p>' +
           '<p data-privacy-notice>Trip N Travel (TRIPNTRAVEL PRIVATE LTD) will use your details to reply to your enquiry and send you quotes by WhatsApp, phone or email. Find out more in our <a href="/privacy.html">Privacy Notice</a>.</p>' +

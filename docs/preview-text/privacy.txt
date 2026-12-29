@@ -9,7 +9,7 @@ The short version
 - We share booking details with the holiday companies and airlines whose products we sell, so they can provide your trip.
 - We do not sell your personal data, and we do not pass it to other companies for their own marketing.
 - We only send you holiday news and offers if you've said yes. You can change your mind at any time.
-- We don't currently record calls. If we start, we'll tell you at the start of every call.
+- Calls may be recorded and transcribed. If a call is recorded, we tell you at the start of the call.
 - You pay through a secure payment link. We never take your card details by WhatsApp or phone.
 - You have rights over your information, including seeing it, correcting it and complaining to the ICO.
 
@@ -23,7 +23,7 @@ Registered office: 36 Scotts Road, Bromley BR1 3QD
 
 Privacy contact: info@tripntravel.co.uk
 
-Office hours: 7 days a week, 9:00am to 8:00pm UK time
+Office hours: Monday to Friday, 9am to 5pm UK time. Sophie, our AI assistant, answers WhatsApp any time.
 
 In data protection law we are the "controller" of your personal information. That simply means we decide how it's used, and we're responsible for looking after it.
 
@@ -66,16 +66,16 @@ Children. We only collect children's names and ages as part of a family holiday 
 
 Payments. You pay through a secure payment link produced on the PTS system, and your payment goes into the PTS merchant account. We do not take your card details ourselves, whether by WhatsApp or by phone.
 
-Calls with our advisers
+Phone calls
 
-We don't currently record calls. If we start, we'll tell you at the start of every call.
+Calls with us may be recorded and transcribed. If a call is recorded, you're told at the start of the call. We use recordings and transcripts to handle your enquiry and to improve our service.
 
 4. Why we use your information (and our legal reasons)
 
 The law says we must have a valid reason (a "lawful basis") for each use. Here's what we do and why:
 
 - Replying to your enquiry and preparing quotes: because you've asked us to, as a step before a possible booking (a contract).
-- Making and managing your booking: to carry out our contract with you.
+- Arranging and managing your booking with the organiser (the holiday company named on your quote): because you've asked us to arrange it, and to take steps towards and carry out the booking you request. The contract for the travel services is with the organiser.
 - Meeting our legal and accounting duties: because the law requires it (legal obligation).
 - Keeping records, preventing fraud, improving our service, training our team and handling complaints and disputes: our legitimate interests in running a good, safe business. We balance these against your rights.
 - Sending holiday news and offers: only with your consent (see section 5).
@@ -109,7 +109,7 @@ The service providers who help us run our business. They act on our instructions
 
 - HubSpot: our customer records system (CRM). Your data is held in an EU data centre, but HubSpot is part of a US-owned group.
 - Meta: its WhatsApp Business platform, which we use to send and receive our WhatsApp messages, and Facebook and Instagram lead forms and adverts
-- 3CX and Twilio: 3CX is our phone system provider. Twilio carries our phone calls. We don't currently record calls.
+- 3CX and Twilio: 3CX is our phone system provider. Twilio carries our phone calls and makes our call recordings when a call is recorded.
 - Supabase and Netlify: hosting for our sales app and our website
 - Google (Workspace, Drive and email) and Microsoft (email): our office and email tools
 - Anthropic: our AI provider. It processes your enquiry messages and trip details (such as your first name, destination, dates, party size, budget, the occasion and your message) to help write replies and quotes. When our advisers use AI tools, it can also see names, phone numbers and recent messages for that enquiry. It acts under our instructions. It is based in the US (see section 7). Our systems try to pass messages about health, accessibility, children, visas, complaints or refunds to a person instead of the AI, but they cannot catch everything. Please don't put health or other sensitive details in the chat. Ask for a team member instead.
@@ -153,7 +153,7 @@ Our website uses cookies. We explain these in our separate Cookie Notice.
 
 11. Questions and complaints
 
-If you have a question or you're unhappy with how we've handled your information, please talk to us first at info@tripntravel.co.uk. Our office hours are 7 days a week, 9:00am to 8:00pm UK time. We'll do our best to put it right.
+If you have a question or you're unhappy with how we've handled your information, please talk to us first at info@tripntravel.co.uk. Our office hours are Monday to Friday, 9am to 5pm UK time. Sophie, our AI assistant, answers WhatsApp any time. We'll do our best to put it right.
 
 You also have the right to complain to the Information Commissioner's Office (ICO), the UK's data protection regulator: ico.org.uk or 0303 123 1113.
 

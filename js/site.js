@@ -150,10 +150,43 @@
     });
   }
 
+  var NAV_COUNTRIES = [
+    ['Spain', '/spain-holidays.html'],
+    ['Greece', '/greece-holidays.html'],
+    ['Turkey', '/turkey-holidays.html'],
+    ['Egypt', '/egypt-holidays.html']
+  ];
+
+  /* The mobile menu lists all four countries. The menu only opens with script, so the
+     links are added here. Desktop keeps its shorter bar (CSS hides .nav-country). */
+  function addCountryLinks(nav) {
+    var list = nav.querySelector('ul');
+    if (!list || list.querySelector('.nav-country')) return;
+    var here = location.pathname.replace(/\/+$/, '');
+    var anchor = list.querySelector('a[href$="destinations.html"]');
+    var after = anchor ? anchor.closest('li') : null;
+    NAV_COUNTRIES.forEach(function (pair) {
+      var already = list.querySelector('a[href$="' + pair[1].slice(1) + '"]');
+      var item = already ? already.closest('li') : document.createElement('li');
+      if (!already) {
+        item.className = 'nav-country';
+        var link = document.createElement('a');
+        link.href = pair[1];
+        link.textContent = pair[0];
+        if (here === pair[1] || here === pair[1].replace(/\.html$/, '')) link.setAttribute('aria-current', 'page');
+        item.appendChild(link);
+      }
+      if (after && after.nextSibling) list.insertBefore(item, after.nextSibling);
+      else list.appendChild(item);
+      after = item;
+    });
+  }
+
   function initNav() {
     var toggle = document.getElementById('nav-toggle');
     var nav = document.getElementById('site-nav');
     if (!toggle || !nav) return;
+    addCountryLinks(nav);
     toggle.addEventListener('click', function () {
       var open = nav.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -411,9 +444,30 @@
     document.querySelectorAll('[data-build]').forEach(function (el) { el.hidden = false; });
   }
 
+  /* /adventure and /romantic-escapes redirect to /packages.html?from=adventure or ?from=romantic. */
+  var REDIRECT_NOTES = {
+    adventure: 'Our adventure holidays page now leads here, to our current holiday packages.',
+    romantic: 'Our romantic escapes page now leads here, to our current holiday packages.'
+  };
+
+  function redirectNoteFor(search) {
+    var from = '';
+    try { from = new URLSearchParams(search || '').get('from') || ''; } catch (e) { from = ''; }
+    return Object.prototype.hasOwnProperty.call(REDIRECT_NOTES, from) ? REDIRECT_NOTES[from] : '';
+  }
+
+  function showRedirectNote() {
+    var note = document.querySelector('[data-redirect-note]');
+    var text = redirectNoteFor(location.search);
+    if (!note || !text) return;
+    note.textContent = text;
+    note.hidden = false;
+  }
+
   function init() {
     utm();
     showBuildMarker();
+    showRedirectNote();
     refresh(document);
     initNav();
     initTracking();
@@ -427,6 +481,6 @@
     loadProof();
   }
 
-  window.TNTSite = { addSelectionSource: addSelectionSource,refresh: refresh, utm: utm, escapeHtml: escapeHtml };
+  window.TNTSite = { addSelectionSource: addSelectionSource,refresh: refresh, utm: utm, escapeHtml: escapeHtml, redirectNoteFor: redirectNoteFor };
   init();
 })();

@@ -87,8 +87,10 @@ async function ctx(browser, desktop, packages = [], deals = { enabled: true, pac
     assert.strictEqual(message(href), sourcePhrase('W-HOME-HERO'));
     assert.strictEqual(message(await page.locator('[data-wa][data-location="header-digits"]').getAttribute('href')),
       sourcePhrase('W-HOME'));
-    assert.strictEqual(message(await page.locator('[data-wa][data-location="final-cta"]').getAttribute('href')),
-      sourcePhrase('W-HOME-CTA'));
+    /* The homepage keeps about three WhatsApp calls to action: the final band opens the holiday finder instead. */
+    assert.strictEqual(await page.locator('[data-wa][data-location="final-cta"]').count(), 0);
+    assert.strictEqual(await page.locator('[data-open-matchmaker][data-location="final-cta"]').count(), 1);
+    assert.strictEqual(await page.locator('[data-wa][data-location="footer-digits"]').count(), 0);
     /* Empty deals feed: no invented fallback ideas, just the WhatsApp prompt. */
     const unavailable = page.locator('[data-cms-list] [data-deal-feed-message]');
     await unavailable.waitFor();

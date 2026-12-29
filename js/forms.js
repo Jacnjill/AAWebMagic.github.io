@@ -19,26 +19,52 @@
     }).join('').toUpperCase();
   }
 
+  function clean(value) {
+    return typeof value === 'string' ? value.trim() : '';
+  }
+
+  /* The holiday details as the visitor chose them. "Other" becomes the typed value,
+     so Egypt stays Egypt and a typed destination such as Malta is kept as typed. */
+  function holidayDetails(data) {
+    var children = Number(data.children) || 0;
+    var flightOnly = !!data.flightOnly;
+    return {
+      destination: data.destination === 'Other' ? clean(data.destinationOther) : clean(data.destination),
+      airport: data.airport === 'Other' ? clean(data.airportOther) : clean(data.airport),
+      when: clean(data.when),
+      flexible: !!data.flexible,
+      adults: Number(data.adults) || 0,
+      children: children,
+      ages: children ? clean(data.ages) : '',
+      budgetAmount: Number(data.amount) || 0,
+      budgetBasis: data.basis === 'Total for whole party' ? 'total' : 'per_person',
+      board: flightOnly ? '' : clean(data.board),
+      flightOnly: flightOnly,
+      notes: clean(data.message)
+    };
+  }
+
   function holidaySummary(data, reference) {
-    var destination = data.destination === 'Other' ? data.destinationOther.trim() : data.destination;
-    var airport = data.airport === 'Other' ? data.airportOther.trim() : data.airport;
-    var when = data.when + (data.flexible ? ' (flexible)' : '');
+    var trip = holidayDetails(data);
     var lines = [
       reference,
-      'Destination: ' + destination,
-      'Departure airport: ' + airport,
-      'Departure date: ' + when,
-      'Adults: ' + data.adults + ', children: ' + data.children,
-      Number(data.children) ? 'Child ages: ' + data.ages.trim() : '',
+      'Destination: ' + trip.destination,
+      'Departure airport: ' + trip.airport,
+      'Departure date: ' + trip.when + (trip.flexible ? ' (flexible)' : ''),
+      'Adults: ' + trip.adults + ', children: ' + trip.children,
+      trip.children ? 'Child ages: ' + trip.ages : '',
       'Budget: £' + data.amount + ' (' + data.basis + ')',
-      data.flightOnly ? 'Flights only' : 'Board basis: ' + data.board,
-      data.message.trim()
+      trip.flightOnly ? 'Flights only' : 'Board basis: ' + trip.board,
+      trip.notes
     ];
     return lines.filter(Boolean).join('\n');
   }
 
-  function buildLead(data, pageUrl, source) {
+  /* Contact fields plus the structured holiday details and the browser reference.
+     tnt_destination keeps the older CRM picklist value alongside the exact destination. */
+  function buildLead(data, pageUrl, source, reference) {
     var name = splitName(data.fullName);
+    var trip = holidayDetails(data);
     var body = {
       firstname: name.firstname,
       phone: data.phone.trim(),
@@ -49,14 +75,15 @@
       source: source,
       company_website: data.company_website || ''
     };
-    if (data.flightOnly) body.flightOnly = true;
+    Object.keys(trip).forEach(function (key) { body[key] = trip[key]; });
+    body.reference = reference || '';
     if (name.lastname) body.lastname = name.lastname;
     if (data.email.trim()) body.email = data.email.trim();
     return body;
   }
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { splitName, referenceNumber, holidaySummary, buildLead };
+    module.exports = { splitName, referenceNumber, holidayDetails, holidaySummary, buildLead };
     return;
   }
 
@@ -66,12 +93,20 @@
     return !!(TNT.hubspotEnabled && TNTLogic.isRealId(endpoint));
   }
 
-  function confirmEnquiry(form, summary, lead) {
+  /* Only say the holiday details were saved when the endpoint says so (detailsSaved === true).
+     An older endpoint that omits the field, or the local stub, gets the honest "received" copy. */
+  function confirmEnquiry(form, summary, lead, detailsSaved) {
     var panel = document.querySelector('[data-confirmation]');
     var lines = summary.split('\n');
-    var reference = lines.shift();
-    panel.querySelector('[data-saved-destination]').textContent = lead.tnt_destination;
+    var reference = lead.reference || lines[0];
+    var saved = detailsSaved === true;
+    lines.shift();
+    panel.querySelector('[data-saved-destination]').textContent = lead.destination || '';
     panel.querySelector('[data-reference]').textContent = reference;
+    panel.querySelector('[data-reference-copy]').textContent = reference;
+    panel.querySelector('[data-reference-line]').hidden = !saved;
+    panel.querySelector('[data-details-saved]').hidden = !saved;
+    panel.querySelector('[data-details-unsaved]').hidden = saved;
     panel.querySelector('[data-summary]').textContent = lines.join('\n');
     // Also omit contact details repeated in the visitor's notes.
     var shared = summary;
@@ -87,11 +122,12 @@
 
   async function submitLead(opts) {
     if (opts.lead && window.TNT_STUB_LEAD_SUBMIT === true) {
-      confirmEnquiry(opts.form, opts.summary, opts.lead);
+      confirmEnquiry(opts.form, opts.summary, opts.lead, false);
       return;
     }
     var sent = false;
     var tried = false;
+    var detailsSaved = false;
     if (opts.lead && leadAllowed()) {
       tried = true;
       try {
@@ -102,12 +138,17 @@
           body: JSON.stringify(opts.lead)
         });
         sent = !!res.ok;
+        if (sent) {
+          var reply = null;
+          try { reply = await res.json(); } catch (e) { reply = null; }
+          detailsSaved = !!(reply && reply.detailsSaved === true);
+        }
       } catch (e) {
         sent = false;
       }
     }
     if (sent) {
-      confirmEnquiry(opts.form, opts.summary, opts.lead);
+      confirmEnquiry(opts.form, opts.summary, opts.lead, detailsSaved);
     } else if (tried) {
       openWhatsApp(opts.message);
       status(opts.status, 'We could not send the form. WhatsApp should open with your message. Please press send there.');
@@ -140,8 +181,9 @@
       ].join('\n');
     } else if (kind === 'enquiry') {
       var data = Object.fromEntries(new FormData(form));
-      var summary = holidaySummary(data, referenceNumber());
-      lead = buildLead(data, location.href, form.id || 'website-enquiry');
+      var reference = referenceNumber();
+      var summary = holidaySummary(data, reference);
+      lead = buildLead(data, location.href, form.id || 'website-enquiry', reference);
       message = [
         TNTLogic.sourcePhrase('W-ENQUIRY-FORM'),
         'Name: ' + data.fullName.trim(),
