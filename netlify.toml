@@ -1,3 +1,9 @@
+[[redirects]]
+  from = "/sources.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
 # GitHub Pages keeps inquiry.html as a meta refresh. On Netlify, redirect it.
 [[redirects]]
   from = "/inquiry.html"

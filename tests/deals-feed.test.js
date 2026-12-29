@@ -147,6 +147,12 @@ for (const [key, indices] of Object.entries({ spain: [0, 4], greece: [1], turkey
     indices.map(i => resortCards[i]));
 }
 
+for (const card of [{ country: 'Türkiye' }, { country: 'Turkiye' },
+  { country: 'Unknown', destination: 'Antalya' }]) {
+  assert.deepStrictEqual(feed.filterCards([card], { destination: 'turkey-packages' }), [card]);
+  assert.deepStrictEqual(feed.applyFilters([card], { country: 'Turkey' }), [card]);
+}
+
 const carouselOnly = feed.selectPublicCards([{
   status: 'approved',
   publish_website: true,

@@ -377,12 +377,18 @@
     return null;
   }
 
+  function normaliseCountry(value) {
+    return str(value).toLowerCase().replace(/^t[üu]rkiye$/, 'turkey');
+  }
+
   function matchesDestination(card, destinationKey) {
     if (!destinationKey) return true;
     var places = placeList(destinationKey);
     var name = destinationKey.replace(/-packages$/, '').replace(/-/g, ' ');
-    if (card.country) return card.country.toLowerCase() === name;
-    var hay = (card.destination + ' ' + card.hotel).toLowerCase();
+    if (normaliseCountry(card.country).replace(/-/g, ' ') === name) return true;
+    // Hotel names can overlap with resorts in other countries.
+    var hay = normaliseCountry(card.destination);
+    if (!card.country) hay += ' ' + str(card.hotel).toLowerCase();
     if (!places) return hay.indexOf(name) !== -1;
     var words = ' ' + hay.replace(/[^a-z0-9öüışçğ]+/g, ' ') + ' ';
     return places.some(function (place) { return words.indexOf(' ' + place + ' ') !== -1; });
@@ -454,12 +460,12 @@
 
   function applyFilters(cards, options) {
     options = options || {};
-    var country = str(options.country);
+    var country = normaliseCountry(options.country);
     var airport = str(options.airport);
     var month = str(options.month);
     var sort = normaliseSort(options.sort);
     var list = (cards || []).filter(function (card) {
-      if (country && card.country !== country) return false;
+      if (country && !matchesDestination(card, country + '-packages')) return false;
       if (airport && card.airport !== airport) return false;
       if (month && card.departureMonth !== month) return false;
       return true;

@@ -8,9 +8,9 @@
   --pv-sand-2: #F6EFE6;
   --pv-cream: #FBF6EE;
   --pv-card: #FFFFFF;
-  --pv-green: #25B84A;
-  --pv-green-2: #1FA43F;
-  --pv-coral: #C4452B;
+  --pv-green: #147A33;
+  --pv-green-2: #10662A;
+  --pv-coral: #A6341C;
   --pv-star: #F2C230;
   --pv-heading: #0B1F3A;
   --pv-body: #2B3A50;
@@ -137,16 +137,16 @@ h2 .tv { font-size: clamp(0.6rem, 0.3vw + 0.5rem, 0.68rem); }
   gap: 0.5rem;
   padding: 0.45rem 1rem 0.45rem 0.8rem;
   border-radius: 999px;
-  background: var(--pv-green, #25B84A);
-  color: var(--pv-navy);
+  background: var(--pv-green, #147A33);
+  color: #fff;
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: 0.01em;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(37, 184, 74, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+  box-shadow: 0 6px 18px rgba(20, 122, 51, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.12);
 }
-.pv-wa-digits:hover { color: var(--pv-navy); background: var(--pv-green-2, #1FA43F); }
+.pv-wa-digits:hover { color: #fff; background: var(--pv-green-2, #10662A); }
 .pv-wa-digits svg { flex: none; }
 .pv-wa-digits .pv-wa-label { font-weight: 600; font-size: 0.85rem; opacity: 0.95; }
 .pv-wa-lg { font-size: 1.35rem; padding: 0.6rem 1.3rem 0.6rem 1rem; }
@@ -185,8 +185,8 @@ h2 .tv { font-size: clamp(0.6rem, 0.3vw + 0.5rem, 0.68rem); }
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
-  background: var(--pv-green, #25B84A);
-  color: var(--pv-navy);
+  background: var(--pv-green, #147A33);
+  color: #fff;
   font-size: clamp(1.3rem, 0.8vw + 1.05rem, 1.7rem);
   font-weight: 700;
   padding: 0.9rem 2rem 0.9rem 1.5rem;
@@ -197,7 +197,7 @@ h2 .tv { font-size: clamp(0.6rem, 0.3vw + 0.5rem, 0.68rem); }
   min-height: 64px;
   transition: transform 0.15s ease, background 0.15s ease;
 }
-.btn-wa-big:hover { color: var(--pv-navy); background: var(--pv-green-2, #1FA43F); transform: translateY(-1px); }
+.btn-wa-big:hover { color: #fff; background: var(--pv-green-2, #10662A); transform: translateY(-1px); }
 .btn-wa-big svg { flex: none; }
 
 .pv-btn-navy {
@@ -368,7 +368,7 @@ h2 .tv { font-size: clamp(0.6rem, 0.3vw + 0.5rem, 0.68rem); }
 }
 .pv-intro > p { margin: 0; font-size: 1.12rem; color: var(--pv-body); max-width: 32rem; }
 .pv-kicker {
-  color: var(--pv-coral, #C4452B);
+  color: var(--pv-coral, #A6341C);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -415,7 +415,7 @@ h2 .tv { font-size: clamp(0.6rem, 0.3vw + 0.5rem, 0.68rem); }
 .pv .section-how { padding-top: 4.5rem; }
 .pv .section-how h2 { font-family: var(--sans); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.8rem; }
 .pv .steps li { background: #fff; border-radius: var(--pv-radius); box-shadow: var(--pv-shadow); padding: 1.6rem 1.5rem 1.7rem; }
-.pv .step-num { background: var(--pv-coral); color: #fff; font-family: var(--sans); font-weight: 700; box-shadow: 0 6px 14px rgba(196, 69, 43, 0.3); }
+.pv .step-num { background: var(--pv-coral); color: #fff; font-family: var(--sans); font-weight: 700; box-shadow: 0 6px 14px rgba(166, 52, 28, 0.3); }
 .pv .steps h3 { font-family: var(--sans); font-weight: 700; color: var(--pv-navy); font-size: 1.35rem; }
 .pv .steps p { color: var(--pv-body); }
 
@@ -743,8 +743,8 @@ h2 .tv { font-size: clamp(0.6rem, 0.3vw + 0.5rem, 0.68rem); }
 .pv-turkey-band-media img { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }
 
 /* Bright WhatsApp green for the shared floating button and mobile bar on the homepage and Turkey page. */
-.pv .btn-wa, .pv .wa-float { background: var(--pv-green); border-color: var(--pv-green); color: var(--pv-navy); }
-.pv .btn-wa:hover, .pv .wa-float:hover { background: var(--pv-green-2); border-color: var(--pv-green-2); color: var(--pv-navy); }
+.pv .btn-wa, .pv .wa-float { background: var(--pv-green); border-color: var(--pv-green); color: #fff; }
+.pv .btn-wa:hover, .pv .wa-float:hover { background: var(--pv-green-2); border-color: var(--pv-green-2); color: #fff; }
 .pv .wa-float { box-shadow: 0 10px 24px rgba(18, 120, 45, 0.4); }
 .pv .mobile-bar { background: var(--pv-navy); border-top: 0; box-shadow: 0 -6px 20px rgba(5, 15, 30, 0.25); }
 .pv .mobile-bar .btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.8); }

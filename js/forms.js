@@ -38,7 +38,8 @@
     var body = {
       firstname: name.firstname,
       phone: data.phone.trim(),
-      tnt_destination: data.destination,
+      tnt_destination: ['Spain', 'Turkey', 'Greece', 'Not sure'].includes(data.destination)
+        ? data.destination : 'Other',
       when: when,
       message: lines.filter(Boolean).join('\n').slice(0, 2000),
       whatsapp_marketing_consent: !!data.tnt_marketing_consent,
@@ -46,6 +47,7 @@
       source: source,
       company_website: data.company_website || ''
     };
+    if (body.tnt_destination === 'Other') body.destinationOther = destination;
     if (name.lastname) body.lastname = name.lastname;
     if (data.email.trim()) body.email = data.email.trim();
     return body;

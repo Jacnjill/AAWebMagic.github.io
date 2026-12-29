@@ -23,7 +23,7 @@ test('website lead contains the holiday summary and a matching reference', () =>
   const build = () => buildLead(data, ref, url, 'website-enquiry');
   assert.deepEqual(build(), {
     firstname: 'Jo', lastname: 'Smith', phone: data.phone, email: data.email,
-    tnt_destination: 'Egypt', when: '2030-05-15 (flexible)',
+    tnt_destination: 'Other', destinationOther: 'Egypt', when: '2030-05-15 (flexible)',
     message: [ref, 'Destination: Egypt', 'Departure airport: Bristol', 'Departure date: 2030-05-15 (flexible)',
       'Adults: 2, children: 1', 'Child ages: 6', 'Budget: £2400 (Total for whole party)', 'Board basis: Half Board', 'Quiet room'].join('\n'),
     whatsapp_marketing_consent: true, page_url: url, source: 'website-enquiry', company_website: ''
@@ -31,6 +31,7 @@ test('website lead contains the holiday summary and a matching reference', () =>
   Object.assign(data, { destination: 'Other', destinationOther: 'Malta', children: '0',
     message: 'x'.repeat(2500), company_website: 'trap', tnt_marketing_consent: undefined });
   const other = build();
+  assert.equal(other.destinationOther, 'Malta');
   assert.equal(other.message.length, 2000);
   assert.match(other.message, /Destination: Malta/);
   assert.doesNotMatch(other.message, /Child ages/);

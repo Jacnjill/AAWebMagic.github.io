@@ -134,11 +134,11 @@ a:hover { color: var(--accent-dark); }
   width: 44px;
   height: 44px;
   border-radius: 999px;
-  background: var(--wa);
+  background: #0F7267;
   color: #fff;
   text-decoration: none;
 }
-.header-wa:hover { color: #fff; filter: brightness(0.95); }
+.header-wa:hover { color: #fff; background: #0C5E55; }
 .header-wa svg { display: block; }
 
 .hero { padding: 1.35rem 0 0.8rem; }
@@ -175,7 +175,7 @@ a:hover { color: var(--accent-dark); }
 }
 .hero-photo h1, .hero-photo .lede { color: #fff; }
 .hero-photo .eyebrow { color: var(--gold); }
-.hero-photo .ai-note, .page-hero .ai-note, .hero-copy .ai-note { color: #f6f1e8; }
+.hero-photo .ai-note, .page-hero .ai-note, .hero-copy .ai-note, .cta-band .ai-note { color: #f6f1e8; }
 .hero-photo .btn-ghost { background: transparent; color: #fff; border-color: #fff; }
 .hero-photo .btn-ghost:hover { background: #fff; color: var(--ink); }
 .page-hero {
