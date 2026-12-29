@@ -236,6 +236,10 @@ console.log('deals feed tests passed');
   const noRef = withRef.find((card) => card.hotel !== 'Mediterra Art Hotel');
   assert.strictEqual(noRef.dealRef, '');
   assert.ok(!/Ref:/.test(feed.whatsappText(noRef)), 'no ref means the message is unchanged');
+  target.short_ref = 'HRG-00I9';
+  const invalid = feed.findDeal(rows, { ref: refCard.dealRef }, now);
+  assert.strictEqual(feed.whatsappText(invalid), feed.whatsappText(refCard));
+  assert.strictEqual(feed.findDeal(rows, { ref: target.short_ref }, now), null);
   target.deal_ref = 'supplier-cost-123';
   assert.strictEqual(feed.selectPublicCards(rows, now).find((card) => card.hotel === 'Mediterra Art Hotel').dealRef, '', 'malformed refs are ignored');
   console.log('deal ref checks passed');
@@ -257,7 +261,7 @@ console.log('deals feed tests passed');
     customer_summary: '7 nights All Inclusive from Gatwick, return flights included.'
   };
   const livePayload = { packages: [
-    { ...base, id: 'id-elba', website_slug: 'spain-elba-lucia-2027-03-06', deal_ref: 'TNT-ES-ELBA-0306', country: 'Spain',
+    { ...base, id: 'id-elba', short_ref: 'HRG-0019', website_slug: 'spain-elba-lucia-2027-03-06', deal_ref: 'TNT-ES-ELBA-0306', country: 'Spain',
       destination: 'Nuevo Horizonte, Fuerteventura', hotel_name: 'Elba Lucía Sport & Suite Hotel', star_rating: 3,
       departure_date: '2027-03-06', price_pp_gbp: 585, price_pp_per_night_gbp: 83.57 },
     { ...base, id: 'id-limak', website_slug: 'turkey-limak-limra-2027-02-23', deal_ref: 'TNT-TR-LIMAK-0223', country: 'Turkey',
@@ -356,12 +360,17 @@ console.log('deals feed tests passed');
   assert.strictEqual(feed.findDeal(livePayload, {}, liveNow), null);
   assert.strictEqual(feed.findDeal(null, { ref: 'TNT-ES-ELBA-0306' }, liveNow), null);
 
-  // The WhatsApp message keeps the exact "Ref: <code>" suffix, with the year in the date.
+  for (const ref of ['hrg 0019 w', 'tnt es elba 0306', 'HRG-0019', ' hrg - 0019 - w ', 'HRG-0019-F', 'HRG-0019-C', 'HRG-0019-A']) {
+    assert.strictEqual(feed.findDeal(livePayload, { ref }, liveNow).dealRef, elba.dealRef);
+  }
+  assert.strictEqual(feed.findDeal(livePayload, { ref: 'HRG-0019-X' }, liveNow), null);
+
+  // WhatsApp always uses the W channel, even when opened by TNT reference.
   const found = feed.findDeal(livePayload, { ref: 'tnt-es-elba-0306' }, liveNow);
   const message = feed.whatsappText(found);
-  assert.ok(message.endsWith('. Ref: TNT-ES-ELBA-0306'), message);
+  assert.ok(message.endsWith('. (ref HRG-0019-W)'), message);
   assert.ok(message.includes('departing 6 Mar 2027'), message);
-  assert.ok(decodeURIComponent(feed.whatsappHref(found).split('text=')[1]).endsWith('Ref: TNT-ES-ELBA-0306'));
+  assert.ok(decodeURIComponent(feed.whatsappHref(found).split('text=')[1]).endsWith('(ref HRG-0019-W)'));
   for (const card of liveCards) {
     const text = [card.datesLabel, card.priceSummary, card.basisLabel, card.priceCheckedLabel, card.expiresLabel, feed.whatsappText(card)].join(' ');
     assert.ok(!/[‒\u2013\u2014―]/.test(text), 'customer copy has no dashes');
